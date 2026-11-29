@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Apple HIG + Fallback Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Brand & System Colors */
+  --color-brand-navy: #0F3D6E;
+  --color-brand-navy-light: #1A5494;
+  --color-brand-teal: #0D9488;
+  --color-brand-teal-light: #14B8A6;
+  --color-canvas: #F2F2F7;
+  --color-surface: #FFFFFF;
+  --color-ink-primary: #0F172A;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #8E8E93;
+
+  /* Vibrant Semantic Colors */
+  --color-sev-critical: #FF3B30;
+  --color-sev-major: #FF9500;
+  --color-sev-minor: #007AFF;
+  --color-status-done: #34C759;
+  --color-ai-indigo: #5856D6;
+  --color-ai-alert: #FF2D55;
+
+  /* Spring Easing */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. SwiftUI Translucent Materials */
+.glass-ultra-thin {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.glass-regular {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.12);
+}
+
+/* 2. Elevated Non-Flat Card */
+.card-swift {
+  background: #FFFFFF;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -4px rgba(15, 23, 42, 0.07);
+}
+
+/* 3. Tactile Primary Button (SwiftUI borderedProminent) */
+.btn-swift-primary {
+  background: linear-gradient(180deg, #1A5494 0%, #0F3D6E 100%);
+  color: #FFFFFF;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+    0 6px 16px -4px rgba(15, 61, 110, 0.42);
+  transition: transform 180ms var(--ease-spring), filter 150ms ease, box-shadow 180ms ease;
+}
+
+.btn-swift-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 20px -4px rgba(15, 61, 110, 0.48);
+}
+
+.btn-swift-primary:active {
+  transform: scale(0.96);
+  filter: brightness(0.96);
+}
+
+/* 4. Tactile Accent CTA Button (Teal untuk Aksi Lapangan Pembeli) */
+.btn-swift-accent {
+  background: linear-gradient(180deg, #14B8A6 0%, #0D9488 100%);
+  color: #FFFFFF;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 16px -4px rgba(13, 148, 136, 0.42);
+  transition: transform 180ms var(--ease-spring), filter 150ms ease;
+}
+
+.btn-swift-accent:active {
+  transform: scale(0.96);
+}
+
+/* 5. Tinted Soft Button (SwiftUI bordered) */
+.btn-swift-tinted {
+  background: rgba(15, 61, 110, 0.10);
+  color: #0F3D6E;
+  border-radius: 14px;
+  transition: transform 180ms var(--ease-spring), background-color 150ms ease;
+}
+
+.btn-swift-tinted:hover {
+  background: rgba(15, 61, 110, 0.15);
+}
+
+.btn-swift-tinted:active {
+  transform: scale(0.96);
+}
+
+/* 6. Apple Wallet-Style Paspor Rumah Card */
+.card-paspor-wallet {
+  background: linear-gradient(135deg, #0F3D6E 0%, #124E78 52%, #0D7377 100%);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 16px 36px -8px rgba(15, 61, 110, 0.40);
+}
+
+/* 7. Tactile Press Helper */
+.pressable {
+  transition: transform 180ms var(--ease-spring);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
