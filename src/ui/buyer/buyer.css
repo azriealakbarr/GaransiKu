@@ -1,0 +1,161 @@
+/* Buyer PWA motion and scoped overrides. Tokens and base classes live in styles/global.css. */
+
+.buyer-root {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* White text on the shared teal gradient needs a darker ramp to reach WCAG AA for large bold text. */
+.buyer-root .btn-swift-accent {
+  background: linear-gradient(180deg, #0F9A8E 0%, #0B6E66 100%);
+}
+.buyer-root .btn-swift-accent:disabled,
+.buyer-root .btn-swift-primary:disabled {
+  background: #94A3B8;
+  box-shadow: none;
+  color: #FFFFFF;
+  cursor: not-allowed;
+  transform: none;
+}
+.buyer-root .btn-swift-tinted:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.buyer-root :where(button, a, input, select, textarea, [role='slider'], [tabindex='0']):focus-visible {
+  outline: 3px solid #0F3D6E;
+  outline-offset: 2px;
+}
+.buyer-on-dark :where(button, a, [tabindex='0']):focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* Pin drop with spring overshoot. */
+@keyframes buyer-pin-drop {
+  0% {
+    transform: translateY(-28px) scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(3px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.buyer-pin-drop {
+  animation: buyer-pin-drop 560ms var(--ease-spring) both;
+}
+
+@keyframes buyer-pin-halo {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.buyer-pin-halo {
+  animation: buyer-pin-halo 1800ms ease-out infinite;
+}
+
+/* AI scanning shimmer: indigo to teal band sweeping across the photo. */
+@keyframes buyer-scan-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+.buyer-scan-band {
+  background: linear-gradient(
+    100deg,
+    rgba(88, 86, 214, 0) 0%,
+    rgba(88, 86, 214, 0.55) 35%,
+    rgba(13, 148, 136, 0.6) 65%,
+    rgba(13, 148, 136, 0) 100%
+  );
+  animation: buyer-scan-sweep 900ms var(--ease-ios) infinite;
+}
+
+/* Skeleton-style shimmer for the pending verification line. */
+@keyframes buyer-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.buyer-shimmer {
+  background: linear-gradient(90deg, rgba(88, 86, 214, 0.1), rgba(13, 148, 136, 0.22), rgba(88, 86, 214, 0.1));
+  background-size: 200% 100%;
+  animation: buyer-shimmer 1200ms linear infinite;
+}
+
+@keyframes buyer-check-draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.buyer-check-path {
+  stroke-dasharray: 30;
+  animation: buyer-check-draw 420ms 120ms var(--ease-ios) both;
+}
+
+@keyframes buyer-fade-up {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.buyer-fade-up {
+  /* `backwards` only: a lingering transform would trap position:fixed sheets inside the panel. */
+  animation: buyer-fade-up 360ms var(--ease-ios) backwards;
+}
+
+.buyer-hide-scrollbar {
+  scrollbar-width: none;
+}
+.buyer-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buyer-root *,
+  .buyer-root *::before,
+  .buyer-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .buyer-pin-halo,
+  .buyer-scan-band,
+  .buyer-shimmer {
+    animation: none !important;
+  }
+  .buyer-scan-band {
+    transform: none;
+    opacity: 0.35;
+    width: 100%;
+  }
+  .buyer-root .pressable:active,
+  .buyer-root .btn-swift-primary:active,
+  .buyer-root .btn-swift-accent:active,
+  .buyer-root .btn-swift-tinted:active {
+    transform: none;
+  }
+}

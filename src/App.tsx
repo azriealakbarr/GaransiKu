@@ -5,6 +5,7 @@ import type { AppEvent, AppState } from './core/types'
 import { useEffectiveClock } from './effects/clock'
 import { copyToClipboard } from './effects/clipboard'
 import { loadAppState, loadOfflineQueue, saveAppState, saveOfflineQueue } from './effects/storage'
+import { BuyerWorkspace } from './ui/buyer/BuyerWorkspace'
 import { AppShell } from './ui/shell/AppShell'
 import { RoleWorkspacePlaceholder } from './ui/shell/RoleWorkspacePlaceholder'
 import { describeTransition } from './ui/shell/notifications'
@@ -21,13 +22,14 @@ function App() {
   const hydrationStarted = useRef(false)
 
   const dispatch = useCallback(
-    (event: AppEvent) => {
+    (event: AppEvent): AppState => {
       const prev = stateRef.current
       const next = reduce(prev, event, Date.now())
       stateRef.current = next
       setState(next)
       const message = describeTransition(event, prev, next)
       if (message) showToast(message)
+      return next
     },
     [showToast],
   )
@@ -72,8 +74,18 @@ function App() {
   )
 
   return (
-    <AppShell state={state} toast={toast} onDismissToast={dismissToast} onEvent={dispatch}>
-      <RoleWorkspacePlaceholder state={state} now={now} onCopySipetruk={copySipetruk} />
+    <AppShell
+      state={state}
+      toast={toast}
+      onDismissToast={dismissToast}
+      onEvent={dispatch}
+      fullBleed={state.activeRole === 'BUYER'}
+    >
+      {state.activeRole === 'BUYER' ? (
+        <BuyerWorkspace state={state} now={now} onEvent={dispatch} onCopySipetruk={copySipetruk} onToast={showToast} />
+      ) : (
+        <RoleWorkspacePlaceholder state={state} now={now} onCopySipetruk={copySipetruk} />
+      )}
     </AppShell>
   )
 }
