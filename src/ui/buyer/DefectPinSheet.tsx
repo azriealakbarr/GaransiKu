@@ -35,6 +35,8 @@ function PinSheetBody({ ticket, effectiveNow, onOpenTicket }: { ticket: DefectTi
         <img
           src={resolvePhotoSrc(ticket.beforePhoto.photoUrl)}
           alt={`Foto bukti ${ticket.id}: ${ticket.title}`}
+          width={640}
+          height={480}
           className="aspect-[4/3] w-full object-cover"
         />
         <span className="glass-ultra-thin absolute bottom-2 left-2 rounded-full px-2.5 py-1 font-mono text-[12px] font-semibold text-ink-primary tabular-nums">

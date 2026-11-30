@@ -51,8 +51,8 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-4"
-      style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
+      className="pointer-events-none fixed inset-x-0 top-14 z-[100] flex justify-center px-4"
+      style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}
     >
       <div
         role="status"

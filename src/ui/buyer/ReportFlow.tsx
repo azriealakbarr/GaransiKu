@@ -222,7 +222,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
             style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.1)', border: photo ? 'none' : '2px dashed #94A3B8' }}
           >
             {photo ? (
-              <img src={photo.photoUrl} alt="Foto cacat yang dipilih" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={photo.photoUrl} alt="Foto cacat yang dipilih" width={640} height={480} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-ink-secondary">
                 <Camera size={36} aria-hidden />
@@ -404,7 +404,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
           </div>
 
           <div className="flex gap-3">
-            <img src={photo.photoUrl} alt="Foto cacat yang akan dikirim" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+            <img src={photo.photoUrl} alt="Foto cacat yang akan dikirim" width={80} height={80} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
             <dl className="min-w-0 flex-1 text-[13px]">
               <dt className="sr-only">Lokasi</dt>
               <dd className="font-bold text-ink-primary tabular-nums">{`${room} \u2022 X ${pin.xPct}% \u2022 Y ${pin.yPct}%`}</dd>

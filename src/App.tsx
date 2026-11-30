@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createInitialState } from './core/initial'
 import { reduce } from './core/reducer'
-import type { AppEvent, AppState } from './core/types'
-import { useEffectiveClock } from './effects/clock'
+import type { AppEvent, AppState, Role } from './core/types'
 import { copyToClipboard } from './effects/clipboard'
+import { useEffectiveClock } from './effects/clock'
 import { loadAppState, loadOfflineQueue, saveAppState, saveOfflineQueue } from './effects/storage'
+import { BtnWorkspace } from './ui/btn/BtnWorkspace'
 import { BuyerWorkspace } from './ui/buyer/BuyerWorkspace'
+import { DeveloperWorkspace } from './ui/developer/DeveloperWorkspace'
+import { LandingPage } from './ui/landing/LandingPage'
 import { AppShell } from './ui/shell/AppShell'
-import { RoleWorkspacePlaceholder } from './ui/shell/RoleWorkspacePlaceholder'
+import { DynamicIslandToast } from './ui/shell/DynamicIslandToast'
 import { describeTransition } from './ui/shell/notifications'
 import { useToast } from './ui/shell/useToast'
+
+type ViewMode = 'LANDING' | 'SIMULATION'
 
 function App() {
   const now = useEffectiveClock(1000)
   const { toast, showToast, dismissToast } = useToast()
 
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#simulasi' ? 'SIMULATION' : 'LANDING',
+  )
+  const [preferredDeveloperId, setPreferredDeveloperId] = useState<string | null>(null)
+
   const [state, setState] = useState<AppState>(() => loadAppState() ?? createInitialState(Date.now()))
-  // Latest state, so events dispatched in the same tick are applied in order.
   const stateRef = useRef(state)
   const queueHydrated = useRef(false)
   const hydrationStarted = useRef(false)
@@ -34,9 +43,8 @@ function App() {
     [showToast],
   )
 
-  // IndexedDB holds the authoritative queue. Merge it in once, unless the user already queued something.
   useEffect(() => {
-    if (hydrationStarted.current) return // StrictMode runs effects twice in dev
+    if (hydrationStarted.current) return
     hydrationStarted.current = true
     loadOfflineQueue()
       .then((queue) => {
@@ -48,7 +56,6 @@ function App() {
       .catch(() => undefined)
       .finally(() => {
         queueHydrated.current = true
-        // Persist whatever the queue looks like now (covers items queued before hydration finished).
         void saveOfflineQueue(stateRef.current.offlineQueue)
       })
   }, [])
@@ -73,18 +80,90 @@ function App() {
     [showToast],
   )
 
+  const enterSimulation = useCallback(
+    (role?: Role) => {
+      if (role) dispatch({ type: 'SET_ACTIVE_ROLE', role })
+      setViewMode('SIMULATION')
+      window.scrollTo({ top: 0 })
+    },
+    [dispatch],
+  )
+
+  const backToLanding = useCallback(() => {
+    setViewMode('LANDING')
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const inspectDeveloperFromBtn = useCallback(
+    (developerId: string) => {
+      setPreferredDeveloperId(developerId)
+      dispatch({ type: 'SET_ACTIVE_ROLE', role: 'DEVELOPER' })
+      window.scrollTo({ top: 0 })
+    },
+    [dispatch],
+  )
+
+  const switchToBuyerUnit = useCallback(
+    (sipetrukId: string) => {
+      dispatch({ type: 'SELECT_UNIT_BY_SIPETRUK', sipetrukId })
+      dispatch({ type: 'SET_ACTIVE_ROLE', role: 'BUYER' })
+      window.scrollTo({ top: 0 })
+    },
+    [dispatch],
+  )
+
+  if (viewMode === 'LANDING') {
+    return (
+      <>
+        <DynamicIslandToast toast={toast} onDismiss={dismissToast} />
+        <LandingPage
+          state={state}
+          now={now}
+          onEnterSimulation={enterSimulation}
+          onCopySipetruk={copySipetruk}
+        />
+      </>
+    )
+  }
+
   return (
     <AppShell
       state={state}
+      now={now}
       toast={toast}
       onDismissToast={dismissToast}
       onEvent={dispatch}
-      fullBleed={state.activeRole === 'BUYER'}
+      onBackToLanding={backToLanding}
+      buyerSelfMain={state.activeRole === 'BUYER'}
     >
-      {state.activeRole === 'BUYER' ? (
-        <BuyerWorkspace state={state} now={now} onEvent={dispatch} onCopySipetruk={copySipetruk} onToast={showToast} />
-      ) : (
-        <RoleWorkspacePlaceholder state={state} now={now} onCopySipetruk={copySipetruk} />
+      {state.activeRole === 'BUYER' && (
+        <BuyerWorkspace
+          state={state}
+          now={now}
+          onEvent={dispatch}
+          onCopySipetruk={copySipetruk}
+          onToast={showToast}
+        />
+      )}
+
+      {state.activeRole === 'DEVELOPER' && (
+        <DeveloperWorkspace
+          state={state}
+          now={now}
+          preferredDeveloperId={preferredDeveloperId}
+          onEvent={dispatch}
+          onToast={showToast}
+          onSwitchToBuyerUnit={switchToBuyerUnit}
+        />
+      )}
+
+      {state.activeRole === 'BTN' && (
+        <BtnWorkspace
+          state={state}
+          now={now}
+          onInspectDeveloper={inspectDeveloperFromBtn}
+          onInspectBuyerUnit={switchToBuyerUnit}
+        />
       )}
     </AppShell>
   )

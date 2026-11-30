@@ -60,7 +60,7 @@
   }
 }
 .buyer-pin-halo {
-  animation: buyer-pin-halo 1800ms ease-out infinite;
+  animation: buyer-pin-halo 1600ms ease-out 2;
 }
 
 /* AI scanning shimmer: indigo to teal band sweeping across the photo. */

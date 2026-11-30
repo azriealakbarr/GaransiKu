@@ -81,7 +81,7 @@ export function TicketTimeline({ state, effectiveNow, onEvent, onToast, focus }:
             {queued.map((q) => (
               <li key={q.queueId} className="relative flex items-center gap-3 px-4 py-3">
                 <span aria-hidden className="absolute top-0 right-0 left-4 h-px bg-slate-900/10" />
-                <img src={resolvePhotoSrc(q.photo.photoUrl)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                <img src={resolvePhotoSrc(q.photo.photoUrl)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold">{q.draft.title ?? q.draft.category}</p>
                   <p className="text-[12px] text-ink-secondary tabular-nums">{`${q.draft.room} \u2022 foto diambil ${formatShortDateTime(q.capturedAt)}`}</p>
@@ -163,6 +163,8 @@ function TicketRow({ ticket: t, first, effectiveNow, expanded, onToggle, onCompa
         <img
           src={resolvePhotoSrc(t.beforePhoto.photoUrl)}
           alt=""
+          width={48}
+          height={48}
           className="h-12 w-12 shrink-0 rounded-xl object-cover"
           style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}
         />

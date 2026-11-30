@@ -70,10 +70,12 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
       className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-xl bg-slate-200 select-none"
       style={{ touchAction: 'pan-y', boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}
     >
-      <img src={rightSrc} alt={rightAlt} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+      <img src={rightSrc} alt={rightAlt} width={640} height={480} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
       <img
         src={leftSrc}
         alt={leftAlt}
+        width={640}
+        height={480}
         draggable={false}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}

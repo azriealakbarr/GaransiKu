@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* Apple HIG + Fallback Fonts */
+  /* Apple HIG + Architectural Proptech Fonts */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
 
   /* Brand & System Colors */
   --color-brand-navy: #0F3D6E;
   --color-brand-navy-light: #1A5494;
-  --color-brand-teal: #0D9488;
-  --color-brand-teal-light: #14B8A6;
+  --color-brand-teal: #0B6E66;
+  --color-brand-teal-light: #0F8A80;
   --color-canvas: #F2F2F7;
   --color-surface: #FFFFFF;
   --color-ink-primary: #0F172A;
   --color-ink-secondary: #475569;
-  --color-ink-muted: #8E8E93;
+  --color-ink-muted: #64748B;
 
   /* Vibrant Semantic Colors */
   --color-sev-critical: #FF3B30;
@@ -29,31 +29,69 @@
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 1. SwiftUI Translucent Materials */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F2F2F7;
+    color: #0F172A;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :where(a[href], button, summary, input, select, textarea, [role="slider"], [role="tab"], [role="switch"], [tabindex="0"]):focus-visible {
+    outline: 3px solid #0F3D6E;
+    outline-offset: 2px;
+  }
+}
+
+/* 1. SwiftUI Translucent Materials (Dose-capped to navigation/floating chrome) */
 .glass-ultra-thin {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.72);
 }
 
 .glass-regular {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.14);
 }
 
 /* 2. Elevated Non-Flat Card */
 .card-swift {
   background: #FFFFFF;
   border-radius: 20px;
-  border: 1px solid rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.07);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px -4px rgba(15, 23, 42, 0.07);
+    0 8px 24px -6px rgba(15, 23, 42, 0.07);
 }
 
 /* 3. Tactile Primary Button (SwiftUI borderedProminent) */
@@ -64,34 +102,38 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-    0 6px 16px -4px rgba(15, 61, 110, 0.42);
+    0 6px 16px -4px rgba(15, 61, 110, 0.38);
   transition: transform 180ms var(--ease-spring), filter 150ms ease, box-shadow 180ms ease;
 }
 
-.btn-swift-primary:hover {
+.btn-swift-primary:hover:not(:disabled) {
   filter: brightness(1.06);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 8px 20px -4px rgba(15, 61, 110, 0.48);
+    0 8px 20px -4px rgba(15, 61, 110, 0.45);
 }
 
-.btn-swift-primary:active {
+.btn-swift-primary:active:not(:disabled) {
   transform: scale(0.96);
   filter: brightness(0.96);
 }
 
-/* 4. Tactile Accent CTA Button (Teal untuk Aksi Lapangan Pembeli) */
+/* 4. Tactile Accent CTA Button (WCAG AA >= 5.5:1 with white text) */
 .btn-swift-accent {
-  background: linear-gradient(180deg, #14B8A6 0%, #0D9488 100%);
+  background: linear-gradient(180deg, #0E7C72 0%, #095C54 100%);
   color: #FFFFFF;
   border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 6px 16px -4px rgba(13, 148, 136, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 6px 16px -4px rgba(9, 92, 84, 0.38);
   transition: transform 180ms var(--ease-spring), filter 150ms ease;
 }
 
-.btn-swift-accent:active {
+.btn-swift-accent:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.btn-swift-accent:active:not(:disabled) {
   transform: scale(0.96);
 }
 
@@ -103,17 +145,30 @@
   transition: transform 180ms var(--ease-spring), background-color 150ms ease;
 }
 
-.btn-swift-tinted:hover {
-  background: rgba(15, 61, 110, 0.15);
+.btn-swift-tinted:hover:not(:disabled) {
+  background: rgba(15, 61, 110, 0.16);
 }
 
-.btn-swift-tinted:active {
+.btn-swift-tinted:active:not(:disabled) {
   transform: scale(0.96);
+}
+
+.btn-swift-primary:disabled,
+.btn-swift-accent:disabled {
+  background: #64748B;
+  color: #FFFFFF;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-swift-tinted:disabled {
+  opacity: 0.55;
+  transform: none;
 }
 
 /* 6. Apple Wallet-Style Paspor Rumah Card */
 .card-paspor-wallet {
-  background: linear-gradient(135deg, #0F3D6E 0%, #124E78 52%, #0D7377 100%);
+  background: linear-gradient(135deg, #0F3D6E 0%, #124E78 52%, #0B6165 100%);
   border-radius: 24px;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
@@ -124,6 +179,25 @@
 .pressable {
   transition: transform 180ms var(--ease-spring);
 }
-.pressable:active {
+.pressable:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pressable:active,
+  .btn-swift-primary:active,
+  .btn-swift-accent:active,
+  .btn-swift-tinted:active {
+    transform: none !important;
+  }
 }

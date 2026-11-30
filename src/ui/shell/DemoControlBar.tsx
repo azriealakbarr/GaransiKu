@@ -1,24 +1,55 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, CopyCheck, FastForward, RotateCcw, WifiOff } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  CopyCheck,
+  EyeOff,
+  FastForward,
+  RotateCcw,
+  SlidersHorizontal,
+  WifiOff,
+} from 'lucide-react'
 import { DAY_MS } from '../../core/types'
-import type { AppEvent, AppState, Role } from '../../core/types'
+import type { AppEvent, AppState } from '../../core/types'
 
 interface Props {
   state: AppState
   onEvent: (event: AppEvent) => void
+  hiddenForScreenshot: boolean
+  onToggleScreenshotMode: () => void
 }
 
-const ROLE_PILLS: ReadonlyArray<{ role: Role; label: string }> = [
-  { role: 'BUYER', label: '1. Pembeli (PWA)' },
-  { role: 'DEVELOPER', label: '2. Developer Mitra' },
-  { role: 'BTN', label: '3. Eksekutif BTN' },
-]
+const BTN_BASE =
+  'pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-bold'
 
-const BTN_BASE = 'pressable inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy'
-
-/** Floating, collapsible toolbar for judges. All actions go through `onEvent`. */
-export function DemoControlBar({ state, onEvent }: Props) {
+/**
+ * In-flow Simulation Engineering Ribbon docked directly under the simulation header.
+ * Never overlaps workspace cards, inspector actions, or the mobile tab bar.
+ */
+export function DemoControlBar({
+  state,
+  onEvent,
+  hiddenForScreenshot,
+  onToggleScreenshotMode,
+}: Props) {
   const [open, setOpen] = useState(true)
+
+  if (hiddenForScreenshot) {
+    return (
+      <div className="border-b border-slate-900/8 bg-[#F8FAFC] px-4 py-1.5 text-right sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <button
+            type="button"
+            onClick={onToggleScreenshotMode}
+            aria-label="Tampilkan kembali panel Rekayasa Simulasi Juri"
+            className="pressable min-h-9 rounded-lg bg-slate-900/6 px-3 py-1 text-[12px] font-bold text-[#0F3D6E] hover:bg-slate-900/10"
+          >
+            Tampilkan Panel Simulasi Juri
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   const toggleOffline = () => {
     if (!state.isOffline) {
@@ -31,62 +62,66 @@ export function DemoControlBar({ state, onEvent }: Props) {
 
   return (
     <section
-      aria-label="Simulasi Juri"
-      className="glass-regular fixed right-3 bottom-24 z-50 w-[min(calc(100vw-24px),392px)] rounded-[22px] p-2 md:bottom-4"
+      aria-label="Rekayasa Simulasi Juri"
+      className="border-b border-slate-900/10 bg-[#EEF2F7]"
     >
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="demo-control-panel"
-        className="pressable flex min-h-11 w-full items-center justify-between gap-2 rounded-full px-3 text-[12px] font-bold tracking-[0.08em] text-ink-primary"
-      >
-        <span className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-brand-teal" aria-hidden />
-          SIMULASI JURI
-        </span>
-        {open ? <ChevronDown size={18} aria-hidden /> : <ChevronUp size={18} aria-hidden />}
-      </button>
+      <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="demo-control-panel"
+            className="pressable inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-[12px] font-extrabold tracking-wider text-[#0F3D6E] uppercase"
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Panel Rekayasa Simulasi Juri (Waktu, Mode Offline, Duplikasi & Reset)</span>
+            {open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+          </button>
 
-      {open && (
-        <div id="demo-control-panel" className="mt-1 flex flex-col gap-2 px-1 pb-1">
-          <div role="group" aria-label="Pilih peran" className="flex flex-wrap gap-1.5">
-            {ROLE_PILLS.map(({ role, label }) => {
-              const active = state.activeRole === role
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onEvent({ type: 'SET_ACTIVE_ROLE', role })}
-                  className={`${BTN_BASE} ${active ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
-                >
-                  {label}
-                </button>
-              )
-            })}
-          </div>
+          <button
+            type="button"
+            onClick={onToggleScreenshotMode}
+            aria-label="Sembunyikan panel untuk tangkapan layar bersih"
+            className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[12px] font-bold text-ink-secondary hover:bg-slate-900/6 hover:text-ink-primary"
+          >
+            <EyeOff size={15} aria-hidden="true" />
+            <span>Mode Screenshot Bersih</span>
+          </button>
+        </div>
 
-          <div role="group" aria-label="Majukan waktu" className="flex flex-wrap gap-1.5">
-            <button type="button" className={`${BTN_BASE} btn-swift-tinted`} onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 7 * DAY_MS })}>
-              <FastForward size={16} aria-hidden />
-              +7 Hari
+        {open && (
+          <div id="demo-control-panel" className="mt-2 flex flex-wrap items-center gap-2 pb-1">
+            <button
+              type="button"
+              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 7 * DAY_MS })}
+            >
+              <FastForward size={15} aria-hidden="true" />
+              <span>Majukan +7 Hari</span>
             </button>
-            <button type="button" className={`${BTN_BASE} btn-swift-tinted`} onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 30 * DAY_MS })}>
-              <FastForward size={16} aria-hidden />
-              +30 Hari
-            </button>
-          </div>
 
-          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 30 * DAY_MS })}
+            >
+              <FastForward size={15} aria-hidden="true" />
+              <span>Majukan +30 Hari</span>
+            </button>
+
             <button
               type="button"
               className={BTN_BASE}
-              style={{ background: 'rgba(255, 45, 85, 0.12)', color: '#C81E3A', border: '1px solid rgba(255, 45, 85, 0.30)' }}
+              style={{
+                background: 'rgba(255, 45, 85, 0.12)',
+                color: '#C81E3A',
+                border: '1px solid rgba(255, 45, 85, 0.30)',
+              }}
               onClick={() => onEvent({ type: 'SIMULATE_DUPLICATE_REPORT' })}
             >
-              <CopyCheck size={16} aria-hidden />
-              Uji Duplikat 94%
+              <CopyCheck size={15} aria-hidden="true" />
+              <span>Uji Duplikat 94%</span>
             </button>
 
             <button
@@ -94,20 +129,27 @@ export function DemoControlBar({ state, onEvent }: Props) {
               role="switch"
               aria-checked={state.isOffline}
               onClick={toggleOffline}
-              className={`${BTN_BASE} ${state.isOffline ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
+              className={`${BTN_BASE} ${
+                state.isOffline
+                  ? 'btn-swift-primary'
+                  : 'bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50'
+              }`}
             >
-              <WifiOff size={16} aria-hidden />
-              Mode Offline
-              <span className="tabular-nums text-[11px] opacity-80">{state.isOffline ? 'AKTIF' : 'MATI'}</span>
+              <WifiOff size={15} aria-hidden="true" />
+              <span>Mode Offline: {state.isOffline ? 'AKTIF' : 'MATI'}</span>
             </button>
 
-            <button type="button" className={`${BTN_BASE} btn-swift-tinted`} onClick={() => onEvent({ type: 'RESET_DEMO' })}>
-              <RotateCcw size={16} aria-hidden />
-              Reset
+            <button
+              type="button"
+              className={`${BTN_BASE} bg-white text-ink-primary ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              onClick={() => onEvent({ type: 'RESET_DEMO' })}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              <span>Reset State Awal</span>
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   )
 }
