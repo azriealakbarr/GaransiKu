@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { ArrowLeft, ArrowRight, Camera, Info, MapPin, Sparkles, WifiOff } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Info, MapPin, ScanLine, WifiOff } from 'lucide-react'
 import type { AppEvent, AppState, FloorplanPin } from '../../core/types'
 import { SIMULATED_DUPLICATE_HASH } from '../../core/initial'
 import { getActiveUnit, getEffectiveNow, getWarrantyStatus } from '../../core/selectors'
@@ -202,7 +202,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
       <StepIndicator step={step} />
 
       {expired && (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl p-3 text-[14px] leading-snug font-semibold" style={{ background: 'rgba(255, 149, 0, 0.14)', color: '#B25000' }}>
+        <div role="alert" className="flex items-start gap-2 rounded-2xl p-3 text-[14px] leading-snug font-semibold" style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#970611' }}>
           <Info size={18} className="mt-px shrink-0" aria-hidden />
           Masa retensi unit ini sudah berakhir. Laporan cacat baru tidak dapat diajukan.
         </div>
@@ -211,7 +211,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
       {step === 1 && (
         <section aria-labelledby="lapor-step-1" className="card-swift flex flex-col gap-3.5 p-4">
           <div>
-            <h2 id="lapor-step-1" className="text-[19px] font-bold tracking-[-0.02em]">
+            <h2 id="lapor-step-1" className="text-[19px] font-bold tracking-normal">
               Langkah 1: Ambil Bukti Foto
             </h2>
             <p className="mt-0.5 text-[13px] text-ink-secondary">Foto diperiksa keasliannya sebelum laporan dikirim.</p>
@@ -219,7 +219,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
 
           <div
             className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100"
-            style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.1)', border: photo ? 'none' : '2px dashed #94A3B8' }}
+            style={{ boxShadow: 'inset 0 0 0 1px #C6D3F2', border: photo ? 'none' : '2px dashed #8B9BC2' }}
           >
             {photo ? (
               <img src={photo.photoUrl} alt="Foto cacat yang dipilih" width={640} height={480} className="absolute inset-0 h-full w-full object-cover" />
@@ -230,17 +230,17 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
               </div>
             )}
 
-            <span className="glass-ultra-thin absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-primary tabular-nums">
+            <span className="glass-ultra-thin absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-primary tabular-nums">
               {`${unit?.sipetrukId ?? '-'} \u2022 ${formatDateTime(photo?.capturedAt ?? effectiveNow)}`}
             </span>
 
             {scanning && (
               <div className="absolute inset-0" role="status" aria-live="polite">
-                <div className="absolute inset-0 overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(88,86,214,0.14), rgba(13,148,136,0.14))' }}>
-                  {!reducedMotion && <div className="buyer-scan-band absolute inset-y-0 left-0 w-1/3" />}
+                <div className="absolute inset-0 overflow-hidden" style={{ background: 'rgba(0,87,255,0.08)' }}>
+                  {!reducedMotion && <div className="buyer-scan-band absolute inset-x-0 top-0" />}
                 </div>
                 <span className="glass-ultra-thin absolute right-2.5 bottom-2.5 left-2.5 flex items-center gap-2 rounded-2xl px-3 py-2 text-[13px] leading-snug font-bold text-ink-primary">
-                  <Sparkles size={16} className="shrink-0" style={{ color: '#4338CA' }} aria-hidden />
+                  <ScanLine size={16} className="shrink-0" style={{ color: '#0047D1' }} aria-hidden />
                   Memverifikasi keaslian foto &amp; menganalisis kerusakan...
                 </span>
               </div>
@@ -260,14 +260,14 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
             </div>
           )}
 
-          <label className="btn-swift-accent relative flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-[18px] font-bold focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#0F3D6E]">
+          <label className="btn-swift-accent relative flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-[18px] font-bold focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#0057FF]">
             <Camera size={20} aria-hidden />
             Ambil Foto
             <input type="file" accept="image/*" capture="environment" onChange={onFile} className="sr-only" aria-label="Ambil foto dengan kamera atau pilih berkas gambar" />
           </label>
 
           <div>
-            <p className="mb-1.5 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">Contoh foto untuk demo desktop</p>
+            <p className="mb-1.5 font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">Contoh foto untuk demo desktop</p>
             <div className="buyer-hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Contoh foto">
               {PRESETS.map((p) => (
                 <button key={p.scene} type="button" onClick={() => onPreset(p)} disabled={scanning} className="btn-swift-tinted min-h-11 shrink-0 px-3.5 text-[14px] font-semibold">
@@ -278,8 +278,8 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
                 type="button"
                 onClick={onDuplicatePreset}
                 disabled={scanning}
-                className="pressable min-h-11 shrink-0 rounded-[14px] px-3.5 text-[14px] font-semibold disabled:opacity-55"
-                style={{ background: 'rgba(255, 45, 85, 0.12)', color: '#C81E3A' }}
+                className="pressable min-h-11 shrink-0 rounded-[4px] px-3.5 text-[14px] font-semibold disabled:opacity-55"
+                style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#BC0510' }}
               >
                 Foto daur ulang (94%)
               </button>
@@ -296,7 +296,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
       {step === 2 && (
         <section aria-labelledby="lapor-step-2" className="card-swift flex flex-col gap-3.5 p-4">
           <div>
-            <h2 id="lapor-step-2" className="text-[19px] font-bold tracking-[-0.02em]">
+            <h2 id="lapor-step-2" className="text-[19px] font-bold tracking-normal">
               Langkah 2: Tandai Lokasi di Denah
             </h2>
             <p className="mt-0.5 text-[13px] text-ink-secondary">Ketuk titik kerusakan pada denah. Pin akan jatuh di titik tersebut.</p>
@@ -310,7 +310,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
           </p>
 
           <div>
-            <p id="room-pills-label" className="mb-1.5 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
+            <p id="room-pills-label" className="mb-1.5 font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">
               Ruangan
             </p>
             <div role="group" aria-labelledby="room-pills-label" className="buyer-hide-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1">
@@ -322,7 +322,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseRoom(r.label)}
-                    className={`pressable min-h-11 shrink-0 snap-start rounded-full px-4 text-[14px] font-semibold ${active ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
+                    className={`pressable min-h-11 shrink-0 snap-start rounded-[2px] px-4 text-[14px] font-semibold ${active ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
                   >
                     {r.label}
                   </button>
@@ -377,22 +377,21 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
       {step === 3 && photo && pin && severity && verification && (
         <section aria-labelledby="lapor-step-3" className="card-swift flex flex-col gap-3.5 p-4">
           <div>
-            <h2 id="lapor-step-3" className="text-[19px] font-bold tracking-[-0.02em]">
+            <h2 id="lapor-step-3" className="text-[19px] font-bold tracking-normal">
               Langkah 3: Konfirmasi &amp; Kirim
             </h2>
             <p className="mt-0.5 text-[13px] text-ink-secondary">Periksa saran klasifikasi sebelum laporan dikirim ke developer.</p>
           </div>
 
           <div
-            className="rounded-2xl p-[1.5px]"
-            style={{ background: 'linear-gradient(135deg, #5856D6, #0D9488)' }}
+            className="rounded-[4px] border-[1.5px] border-[#0057FF]"
           >
-            <div className="rounded-[14.5px] bg-white p-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-wide uppercase" style={{ color: '#4338CA' }}>
-                <Sparkles size={14} aria-hidden />
+            <div className="bg-white p-3.5">
+              <p className="flex items-center gap-1.5 font-display text-[15px] font-bold tracking-[0.04em] uppercase" style={{ color: '#0047D1' }}>
+                <ScanLine size={14} aria-hidden />
                 Saran Klasifikasi Kerusakan
               </p>
-              <p className="mt-1.5 text-[17px] leading-snug font-bold" style={{ color: SEVERITY_STYLE[severity].text }}>
+              <p className="mt-1.5 text-[17px] leading-snug font-bold" style={{ color: SEVERITY_STYLE[severity].solid }}>
                 {`Saran Klasifikasi: ${SEVERITY_LABEL[severity]} - ${defectName}`}
               </p>
               <p className="mt-1 text-[15px] font-semibold text-ink-primary tabular-nums">{`Estimasi SLA: ${slaDaysFor(severity)} Hari`}</p>
@@ -420,14 +419,14 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
           </p>
 
           {state.isOffline && (
-            <p className="flex items-start gap-2 rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: 'rgba(255, 149, 0, 0.14)', color: '#B25000' }}>
+            <p className="flex items-start gap-2 rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#970611' }}>
               <WifiOff size={16} className="mt-px shrink-0" aria-hidden />
               Mode offline aktif. Laporan disimpan di antrean perangkat dan dikirim saat sinyal kembali.
             </p>
           )}
 
           {status === 'rejected' && (
-            <p role="alert" className="rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: 'rgba(255, 59, 48, 0.12)', color: '#D70015' }}>
+            <p role="alert" className="rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#BC0510' }}>
               Laporan ditolak karena waktu foto berada di luar masa retensi unit ini.
             </p>
           )}
@@ -451,10 +450,10 @@ function StepIndicator({ step }: { step: Step }) {
     <ol className="card-swift relative grid grid-cols-3 p-1.5" aria-label="Langkah laporan">
       <span
         aria-hidden
-        className="absolute top-1.5 bottom-1.5 left-1.5 rounded-[14px]"
+        className="absolute top-1.5 bottom-1.5 left-1.5 rounded-[4px]"
         style={{
           width: 'calc((100% - 12px) / 3)',
-          background: 'rgba(15, 61, 110, 0.12)',
+          background: '#EEF3FF',
           transform: `translateX(${(step - 1) * 100}%)`,
           transition: 'transform 440ms var(--ease-spring)',
         }}
@@ -470,8 +469,8 @@ function StepIndicator({ step }: { step: Step }) {
           >
             <span
               aria-hidden
-              className="flex h-5 w-5 items-center justify-center rounded-full text-[12px] font-bold tabular-nums"
-              style={{ background: n <= step ? '#0F3D6E' : 'rgba(15,23,42,0.12)', color: n <= step ? '#FFFFFF' : '#334155' }}
+              className="flex h-5 w-5 items-center justify-center rounded-[2px] text-[12px] font-bold tabular-nums"
+              style={{ background: n <= step ? '#0057FF' : '#DCE3F3', color: n <= step ? '#FFFFFF' : '#33436B' }}
             >
               {n}
             </span>

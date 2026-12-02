@@ -1,42 +1,244 @@
 @import "tailwindcss";
 
+/* Self-hosted faces (SIL OFL, see src/assets/fonts/LICENSE-OFL.txt). */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../assets/fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Siteplan world, printed in the three BTN inks: blue, red, white.
+ * Every other value below is a tint or shade of the blue (or, for alerts, the red).
+ * Tailwind's stock hue scales are remapped so legacy utility classes print in these inks.
+ */
 @theme {
-  /* Apple HIG + Architectural Proptech Fonts */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Atkinson Hyperlegible", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Brand & System Colors */
-  --color-brand-navy: #0F3D6E;
-  --color-brand-navy-light: #1A5494;
-  --color-brand-teal: #0B6E66;
-  --color-brand-teal-light: #0F8A80;
-  --color-canvas: #F2F2F7;
+  /* The three inks */
+  --color-btn-blue: #0057FF;
+  --color-btn-red: #E30613;
+  --color-paper-white: #FFFFFF;
+
+  /* Derived from the blue */
+  --color-brand-navy: #0057FF;
+  --color-brand-navy-light: #0047D1;
+  --color-brand-teal: #0047D1;
+  --color-brand-teal-light: #0057FF;
+  --color-canvas: #F3F6FD;
   --color-surface: #FFFFFF;
-  --color-ink-primary: #0F172A;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748B;
+  --color-ink-primary: #0A1E52;
+  --color-ink-secondary: #3B4F80;
+  --color-ink-muted: #5D6E99;
+  --color-road: #FFFFFF;
+  --color-kerb: #C6D3F2;
+  --color-plot: #E3EBFF;
+  --color-plot-line: #0A1E52;
 
-  /* Vibrant Semantic Colors */
-  --color-sev-critical: #FF3B30;
-  --color-sev-major: #FF9500;
-  --color-sev-minor: #007AFF;
-  --color-status-done: #34C759;
-  --color-ai-indigo: #5856D6;
-  --color-ai-alert: #FF2D55;
+  /* Semantic, still only blue and red */
+  --color-sev-critical: #E30613;
+  --color-sev-major: #BC0510;
+  --color-sev-minor: #0057FF;
+  --color-status-done: #0047D1;
+  --color-ai-indigo: #0057FF;
+  --color-ai-alert: #E30613;
 
-  /* Spring Easing */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Ink scale: slate and gray print as blue-black */
+  --color-slate-50: #F5F7FD;
+  --color-slate-100: #ECF0FA;
+  --color-slate-200: #DCE3F3;
+  --color-slate-300: #BFCBE6;
+  --color-slate-400: #8B9BC2;
+  --color-slate-500: #5D6E99;
+  --color-slate-600: #44557F;
+  --color-slate-700: #33436B;
+  --color-slate-800: #1F2E57;
+  --color-slate-900: #0A1E52;
+  --color-slate-950: #06143A;
+  --color-gray-50: #F5F7FD;
+  --color-gray-100: #ECF0FA;
+  --color-gray-200: #DCE3F3;
+  --color-gray-300: #BFCBE6;
+  --color-gray-400: #8B9BC2;
+  --color-gray-500: #5D6E99;
+  --color-gray-600: #44557F;
+  --color-gray-700: #33436B;
+  --color-gray-800: #1F2E57;
+  --color-gray-900: #0A1E52;
+
+  /* Blue scale (teal, emerald, green, sky, cyan, indigo all print blue) */
+  --color-blue-50: #EEF3FF;
+  --color-blue-100: #DCE6FF;
+  --color-blue-200: #B9CDFF;
+  --color-blue-300: #8AABFF;
+  --color-blue-400: #4D82FF;
+  --color-blue-500: #1F66FF;
+  --color-blue-600: #0057FF;
+  --color-blue-700: #0047D1;
+  --color-blue-800: #0039A8;
+  --color-blue-900: #062C7A;
+  --color-blue-950: #041C52;
+  --color-teal-50: #EEF3FF;
+  --color-teal-100: #DCE6FF;
+  --color-teal-200: #B9CDFF;
+  --color-teal-300: #8AABFF;
+  --color-teal-400: #4D82FF;
+  --color-teal-500: #1F66FF;
+  --color-teal-600: #0057FF;
+  --color-teal-700: #0047D1;
+  --color-teal-800: #0039A8;
+  --color-teal-900: #062C7A;
+  --color-emerald-50: #EEF3FF;
+  --color-emerald-100: #DCE6FF;
+  --color-emerald-200: #B9CDFF;
+  --color-emerald-300: #8AABFF;
+  --color-emerald-400: #4D82FF;
+  --color-emerald-500: #1F66FF;
+  --color-emerald-600: #0057FF;
+  --color-emerald-700: #0047D1;
+  --color-emerald-800: #0039A8;
+  --color-emerald-900: #062C7A;
+  --color-green-50: #EEF3FF;
+  --color-green-100: #DCE6FF;
+  --color-green-500: #1F66FF;
+  --color-green-600: #0057FF;
+  --color-green-700: #0047D1;
+
+  /* Red scale (rose, amber, orange, yellow all print red) */
+  --color-red-50: #FFF1F1;
+  --color-red-100: #FFE0E1;
+  --color-red-200: #FDBFC2;
+  --color-red-300: #F98F94;
+  --color-red-400: #F2545C;
+  --color-red-500: #E8202B;
+  --color-red-600: #E30613;
+  --color-red-700: #BC0510;
+  --color-red-800: #970611;
+  --color-red-900: #7A0A13;
+  --color-rose-50: #FFF1F1;
+  --color-rose-100: #FFE0E1;
+  --color-rose-200: #FDBFC2;
+  --color-rose-300: #F98F94;
+  --color-rose-400: #F2545C;
+  --color-rose-500: #E8202B;
+  --color-rose-600: #E30613;
+  --color-rose-700: #BC0510;
+  --color-rose-800: #970611;
+  --color-rose-900: #7A0A13;
+  --color-amber-50: #FFF1F1;
+  --color-amber-100: #FFE0E1;
+  --color-amber-200: #FDBFC2;
+  --color-amber-300: #F98F94;
+  --color-amber-400: #F2545C;
+  --color-amber-500: #E8202B;
+  --color-amber-600: #E30613;
+  --color-amber-700: #BC0510;
+  --color-amber-800: #970611;
+  --color-amber-900: #7A0A13;
+
+  /* Printed-plan geometry: near-square corners, hairline depth */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --shadow-sm: 0 1px 2px rgba(10, 30, 82, 0.08);
+  --shadow: 0 1px 3px rgba(10, 30, 82, 0.1);
+  --shadow-md: 0 2px 6px -1px rgba(10, 30, 82, 0.12);
+  --shadow-lg: 0 6px 16px -6px rgba(10, 30, 82, 0.18);
+  --shadow-xl: 0 12px 28px -10px rgba(10, 30, 82, 0.24);
+  --shadow-2xl: 0 18px 40px -14px rgba(10, 30, 82, 0.28);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F2F2F7;
-    color: #0F172A;
+    background-color: #F3F6FD;
+    color: #0A1E52;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    accent-color: #0057FF;
+    caret-color: #0057FF;
+    scrollbar-color: #8B9BC2 #F3F6FD;
+  }
+
+  ::selection {
+    background: #0057FF;
+    color: #FFFFFF;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+
+  h1 {
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .tabular-nums,
+  [class*="tabular-nums"] {
+    font-variant-numeric: tabular-nums;
   }
 
   a[href],
@@ -62,125 +264,152 @@
   }
 
   :where(a[href], button, summary, input, select, textarea, [role="slider"], [role="tab"], [role="switch"], [tabindex="0"]):focus-visible {
-    outline: 3px solid #0F3D6E;
+    outline: 2px solid #E30613;
     outline-offset: 2px;
   }
 }
 
-/* 1. SwiftUI Translucent Materials (Dose-capped to navigation/floating chrome) */
+/*
+ * Legacy material class names are kept so markup stays untouched;
+ * they now print as siteplan paper, not glass.
+ */
 .glass-ultra-thin {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: #FFFFFF;
+  border: 1px solid #C6D3F2;
 }
 
 .glass-regular {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.14);
+  background: #FFFFFF;
+  border: 1px solid #0A1E52;
+  box-shadow: 0 8px 20px -10px rgba(10, 30, 82, 0.28);
 }
 
-/* 2. Elevated Non-Flat Card */
+/* Plot sheet: white paper with a printed hairline. */
 .card-swift {
   background: #FFFFFF;
-  border-radius: 20px;
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px -6px rgba(15, 23, 42, 0.07);
+  border-radius: 4px;
+  border: 1px solid #C6D3F2;
 }
 
-/* 3. Tactile Primary Button (SwiftUI borderedProminent) */
+/* Primary: solid BTN blue ink. */
 .btn-swift-primary {
-  background: linear-gradient(180deg, #1A5494 0%, #0F3D6E 100%);
+  background: #0057FF;
   color: #FFFFFF;
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-    0 6px 16px -4px rgba(15, 61, 110, 0.38);
-  transition: transform 180ms var(--ease-spring), filter 150ms ease, box-shadow 180ms ease;
+  border-radius: 4px;
+  border: 1px solid #0057FF;
+  font-weight: 700;
+  transition: background-color 140ms ease, transform 140ms ease;
 }
-
 .btn-swift-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 8px 20px -4px rgba(15, 61, 110, 0.45);
+  background: #0047D1;
+  border-color: #0047D1;
 }
-
 .btn-swift-primary:active:not(:disabled) {
-  transform: scale(0.96);
-  filter: brightness(0.96);
+  transform: translateY(1px);
 }
 
-/* 4. Tactile Accent CTA Button (WCAG AA >= 5.5:1 with white text) */
+/* Accent: ink-dark, used for the decisive confirm actions. */
 .btn-swift-accent {
-  background: linear-gradient(180deg, #0E7C72 0%, #095C54 100%);
+  background: #0A1E52;
   color: #FFFFFF;
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    0 6px 16px -4px rgba(9, 92, 84, 0.38);
-  transition: transform 180ms var(--ease-spring), filter 150ms ease;
+  border-radius: 4px;
+  border: 1px solid #0A1E52;
+  font-weight: 700;
+  transition: background-color 140ms ease, transform 140ms ease;
 }
-
 .btn-swift-accent:hover:not(:disabled) {
-  filter: brightness(1.07);
+  background: #1F2E57;
 }
-
 .btn-swift-accent:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translateY(1px);
 }
 
-/* 5. Tinted Soft Button (SwiftUI bordered) */
+/* Tinted: outlined plot. */
 .btn-swift-tinted {
-  background: rgba(15, 61, 110, 0.10);
-  color: #0F3D6E;
-  border-radius: 14px;
-  transition: transform 180ms var(--ease-spring), background-color 150ms ease;
+  background: #FFFFFF;
+  color: #0047D1;
+  border-radius: 4px;
+  border: 1px solid #8AABFF;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
-
 .btn-swift-tinted:hover:not(:disabled) {
-  background: rgba(15, 61, 110, 0.16);
+  background: #EEF3FF;
+  border-color: #0057FF;
 }
-
 .btn-swift-tinted:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translateY(1px);
 }
 
 .btn-swift-primary:disabled,
 .btn-swift-accent:disabled {
-  background: #64748B;
-  color: #FFFFFF;
-  box-shadow: none;
+  background: #BFCBE6;
+  border-color: #BFCBE6;
+  color: #33436B;
   transform: none;
 }
-
 .btn-swift-tinted:disabled {
   opacity: 0.55;
   transform: none;
 }
 
-/* 6. Apple Wallet-Style Paspor Rumah Card */
+/* Paspor Rumah: the kavling certificate, solid blue with a white plot frame. */
 .card-paspor-wallet {
-  background: linear-gradient(135deg, #0F3D6E 0%, #124E78 52%, #0B6165 100%);
-  border-radius: 24px;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 16px 36px -8px rgba(15, 61, 110, 0.40);
+  background-color: #0057FF;
+  border-radius: 4px;
+  border: 1px solid #0047D1;
 }
 
-/* 7. Tactile Press Helper */
 .pressable {
-  transition: transform 180ms var(--ease-spring);
+  transition: transform 140ms ease;
 }
 .pressable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(1px);
+}
+
+/* Siteplan vocabulary */
+.font-display {
+  font-family: var(--font-display);
+}
+.siteplan-paper {
+  background-color: #F3F6FD;
+  background-image: radial-gradient(rgba(0, 87, 255, 0.12) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.legend-box {
+  background: #FFFFFF;
+  border: 1.5px solid #0A1E52;
+  border-radius: 2px;
+}
+.hatch-red {
+  background-image: repeating-linear-gradient(135deg, rgba(227, 6, 19, 0.22) 0 2px, transparent 2px 6px);
+}
+.hatch-blue {
+  background-image: repeating-linear-gradient(135deg, #0057FF 0 1.7px, transparent 1.7px 4.2px);
+}
+.plan-rule {
+  border-top: 1px solid #0A1E52;
+}
+
+.plot-focus {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+g[role="button"]:hover .plot-focus,
+g[role="button"]:focus-visible .plot-focus {
+  opacity: 1;
+}
+
+@keyframes plot-reprint {
+  from {
+    filter: saturate(0.2) brightness(1.25);
+  }
+  to {
+    filter: none;
+  }
+}
+.plot-reprint {
+  animation: plot-reprint 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

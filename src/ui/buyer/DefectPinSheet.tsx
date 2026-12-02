@@ -31,7 +31,7 @@ function PinSheetBody({ ticket, effectiveNow, onOpenTicket }: { ticket: DefectTi
   const sla = getTicketSlaStatus(ticket, effectiveNow)
   return (
     <div className="flex flex-col gap-4 pb-1">
-      <div className="relative overflow-hidden rounded-xl" style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}>
+      <div className="relative overflow-hidden rounded-xl" style={{ boxShadow: 'inset 0 0 0 1px #C6D3F2' }}>
         <img
           src={resolvePhotoSrc(ticket.beforePhoto.photoUrl)}
           alt={`Foto bukti ${ticket.id}: ${ticket.title}`}
@@ -39,7 +39,7 @@ function PinSheetBody({ ticket, effectiveNow, onOpenTicket }: { ticket: DefectTi
           height={480}
           className="aspect-[4/3] w-full object-cover"
         />
-        <span className="glass-ultra-thin absolute bottom-2 left-2 rounded-full px-2.5 py-1 font-mono text-[12px] font-semibold text-ink-primary tabular-nums">
+        <span className="glass-ultra-thin absolute bottom-2 left-2 rounded-[2px] px-2.5 py-1 font-mono text-[12px] font-semibold text-ink-primary tabular-nums">
           {formatDateTime(ticket.beforePhoto.capturedAt)}
         </span>
       </div>

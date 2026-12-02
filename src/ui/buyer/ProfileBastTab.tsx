@@ -45,7 +45,7 @@ const COMPLEMENTS: ReadonlyArray<{ name: string; role: string; link: string }> =
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="mb-1.5 px-4 text-[13px] font-bold tracking-wide text-ink-secondary uppercase">{title}</h2>
+      <h2 className="mb-1.5 px-4 font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">{title}</h2>
       <div className="card-swift overflow-hidden">{children}</div>
     </section>
   )
@@ -91,14 +91,14 @@ export function ProfileBastTab({ state, effectiveNow }: Props) {
         </div>
         <div className="relative px-4 py-3.5">
           <span aria-hidden className="absolute top-0 right-0 left-4 h-px bg-slate-900/10" />
-          <h3 className="mb-2 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: '#007A3D' }}>
+          <h3 className="mb-2 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: '#0047D1' }}>
             <Check size={16} strokeWidth={3} aria-hidden />
             Ditanggung developer
           </h3>
           <ul className="flex flex-col gap-1.5">
             {COVERED.map((c) => (
               <li key={c} className="flex items-start gap-2 text-[14px] leading-snug text-ink-primary">
-                <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0" style={{ color: '#007A3D' }} aria-hidden />
+                <Check size={14} strokeWidth={3} className="mt-0.5 shrink-0" style={{ color: '#0047D1' }} aria-hidden />
                 {c}
               </li>
             ))}
@@ -106,14 +106,14 @@ export function ProfileBastTab({ state, effectiveNow }: Props) {
         </div>
         <div className="relative px-4 py-3.5">
           <span aria-hidden className="absolute top-0 right-0 left-4 h-px bg-slate-900/10" />
-          <h3 className="mb-2 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: '#D70015' }}>
+          <h3 className="mb-2 flex items-center gap-1.5 text-[14px] font-bold" style={{ color: '#BC0510' }}>
             <X size={16} strokeWidth={3} aria-hidden />
             Tidak ditanggung
           </h3>
           <ul className="flex flex-col gap-1.5">
             {EXCLUDED.map((c) => (
               <li key={c} className="flex items-start gap-2 text-[14px] leading-snug text-ink-primary">
-                <X size={14} strokeWidth={3} className="mt-0.5 shrink-0" style={{ color: '#D70015' }} aria-hidden />
+                <X size={14} strokeWidth={3} className="mt-0.5 shrink-0" style={{ color: '#BC0510' }} aria-hidden />
                 {c}
               </li>
             ))}
@@ -126,7 +126,7 @@ export function ProfileBastTab({ state, effectiveNow }: Props) {
           {COMPLEMENTS.map((c, i) => (
             <li key={c.name} className="relative flex gap-3 px-4 py-3.5">
               {i > 0 && <span aria-hidden className="absolute top-0 right-0 left-4 h-px bg-slate-900/10" />}
-              <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(15, 61, 110, 0.10)', color: '#0F3D6E' }}>
+              <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: '#EEF3FF', color: '#0057FF' }}>
                 {i === 0 ? <Landmark size={18} /> : <Users size={18} />}
               </span>
               <div className="min-w-0">

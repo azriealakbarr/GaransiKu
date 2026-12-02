@@ -16,14 +16,17 @@ export const SEVERITY_SHORT: Record<DefectSeverity, string> = {
   MINOR: 'P3',
 }
 
-/** Text and fill colors from design.md section 2 (all pass WCAG AA on white). */
-export const SEVERITY_STYLE: Record<DefectSeverity, { text: string; fill: string; solid: string }> = {
-  CRITICAL: { text: '#D70015', fill: 'rgba(255, 59, 48, 0.12)', solid: '#FF3B30' },
-  MAJOR: { text: '#B25000', fill: 'rgba(255, 149, 0, 0.14)', solid: '#FF9500' },
-  MINOR: { text: '#0055D4', fill: 'rgba(0, 122, 255, 0.12)', solid: '#007AFF' },
+/**
+ * Siteplan legend in two inks. Severity is told apart by fill weight, not hue:
+ * P1 solid red, P2 red outline, P3 blue outline. Every badge also carries its label.
+ */
+export const SEVERITY_STYLE: Record<DefectSeverity, { text: string; fill: string; solid: string; border: string }> = {
+  CRITICAL: { text: '#FFFFFF', fill: '#E30613', solid: '#E30613', border: '#E30613' },
+  MAJOR: { text: '#BC0510', fill: '#FFFFFF', solid: '#BC0510', border: '#E30613' },
+  MINOR: { text: '#0047D1', fill: '#FFFFFF', solid: '#0057FF', border: '#0057FF' },
 }
 
-export const DONE_STYLE = { text: '#007A3D', fill: 'rgba(52, 199, 89, 0.14)', solid: '#34C759' }
+export const DONE_STYLE = { text: '#0047D1', fill: '#EEF3FF', solid: '#0047D1', border: '#B9CDFF' }
 
 export const STATUS_LABEL: Record<TicketStatus, string> = {
   OPEN: 'Dilaporkan',
@@ -63,19 +66,20 @@ export const SLA_LABEL: Record<SlaStatus, string> = {
   RESOLVED_LATE: 'Selesai terlambat',
 }
 
-export const SLA_STYLE: Record<SlaStatus, { text: string; fill: string }> = {
-  ON_TRACK: { text: '#007A3D', fill: 'rgba(52, 199, 89, 0.14)' },
-  APPROACHING_SLA: { text: '#B25000', fill: 'rgba(255, 149, 0, 0.14)' },
-  SLA_BREACHED: { text: '#D70015', fill: 'rgba(255, 59, 48, 0.12)' },
-  RESOLVED_ON_TIME: { text: '#007A3D', fill: 'rgba(52, 199, 89, 0.14)' },
-  RESOLVED_LATE: { text: '#B25000', fill: 'rgba(255, 149, 0, 0.14)' },
+export const SLA_STYLE: Record<SlaStatus, { text: string; fill: string; border: string }> = {
+  ON_TRACK: { text: '#0047D1', fill: '#FFFFFF', border: '#8AABFF' },
+  APPROACHING_SLA: { text: '#BC0510', fill: '#FFF1F1', border: '#F98F94' },
+  SLA_BREACHED: { text: '#FFFFFF', fill: '#E30613', border: '#E30613' },
+  RESOLVED_ON_TIME: { text: '#0047D1', fill: '#EEF3FF', border: '#B9CDFF' },
+  RESOLVED_LATE: { text: '#BC0510', fill: '#FFFFFF', border: '#F98F94' },
 }
 
+/** Bar and label colours as printed on the blue Paspor card. */
 export const WARRANTY_STYLE: Record<WarrantyTone, { bar: string; glow: string; label: string }> = {
-  TEAL: { bar: '#2DD4BF', glow: 'rgba(45, 212, 191, 0.55)', label: 'Masa retensi aman' },
-  AMBER: { bar: '#FBBF24', glow: 'rgba(251, 191, 36, 0.55)', label: 'Masa retensi menipis' },
-  RED: { bar: '#FB7185', glow: 'rgba(251, 113, 133, 0.6)', label: 'Segera berakhir' },
-  EXPIRED: { bar: '#CBD5E1', glow: 'rgba(203, 213, 225, 0.35)', label: 'Masa retensi berakhir' },
+  TEAL: { bar: '#FFFFFF', glow: 'transparent', label: 'Masa retensi aman' },
+  AMBER: { bar: '#FFFFFF', glow: 'transparent', label: 'Masa retensi menipis' },
+  RED: { bar: '#E30613', glow: 'transparent', label: 'Segera berakhir' },
+  EXPIRED: { bar: '#8B9BC2', glow: 'transparent', label: 'Masa retensi berakhir' },
 }
 
 /** Compact countdown text, e.g. `2 hari 14 jam` or `5 jam 08 menit`. */

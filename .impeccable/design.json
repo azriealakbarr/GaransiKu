@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T18:00:00Z",
+  "title": "Design System: GaransiKu",
+  "extensions": {
+    "colorMeta": {
+      "btn-blue": { "role": "primary", "displayName": "BTN Blue", "canonical": "#0057FF", "tonalRamp": ["#041C52", "#062C7A", "#0039A8", "#0047D1", "#0057FF", "#4D82FF", "#B9CDFF", "#EEF3FF"] },
+      "btn-red": { "role": "secondary", "displayName": "BTN Red", "canonical": "#E30613", "tonalRamp": ["#43030A", "#7A0A13", "#970611", "#BC0510", "#E30613", "#F2545C", "#FDBFC2", "#FFF1F1"] },
+      "plan-ink": { "role": "neutral", "displayName": "Plan Ink", "canonical": "#0A1E52", "tonalRamp": ["#06143A", "#0A1E52", "#1F2E57", "#33436B", "#44557F", "#5D6E99", "#8B9BC2", "#DCE3F3"] },
+      "siteplan-paper": { "role": "neutral", "displayName": "Siteplan Paper", "canonical": "#F3F6FD" },
+      "paper-white": { "role": "neutral", "displayName": "Paper White", "canonical": "#FFFFFF" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing h1, uppercase Barlow Condensed." },
+      "headline": { "displayName": "Headline", "purpose": "Section and workspace headings, uppercase." },
+      "data": { "displayName": "Data", "purpose": "SiPetruk IDs, ticket numbers, timestamps." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 8px 20px -8px rgba(10,30,82,0.45)", "purpose": "Toast and open dialogs only." },
+      { "name": "pin", "value": "0 2px 4px rgba(10,30,82,0.3)", "purpose": "Floorplan pins." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "All state transitions; no overshoot." },
+      { "name": "plot-reprint", "value": "520ms filter fade from desaturated to full ink", "purpose": "Siteplan plots and pins when status changes." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action, solid BTN blue.",
+      "html": "<button class=\"ds-btn-primary\">Buka Ruang Simulasi Interaktif</button>",
+      "css": ".ds-btn-primary { background: #0057FF; color: #FFFFFF; border: 1px solid #0057FF; border-radius: 4px; min-height: 48px; padding: 12px 24px; font: 700 16px 'Atkinson Hyperlegible', sans-serif; transition: background-color 140ms ease, transform 140ms ease; } .ds-btn-primary:hover { background: #0047D1; border-color: #0047D1; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirm Button",
+      "kind": "button",
+      "refersTo": "button-confirm",
+      "description": "Decisive confirm actions, plan ink.",
+      "html": "<button class=\"ds-btn-confirm\">Terima &amp; Tutup</button>",
+      "css": ".ds-btn-confirm { background: #0A1E52; color: #FFFFFF; border: 1px solid #0A1E52; border-radius: 4px; min-height: 44px; padding: 10px 18px; font: 700 15px 'Atkinson Hyperlegible', sans-serif; } .ds-btn-confirm:hover { background: #1F2E57; } .ds-btn-confirm:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions and role shortcuts.",
+      "html": "<button class=\"ds-btn-outline\">2. Developer Mitra</button>",
+      "css": ".ds-btn-outline { background: #FFFFFF; color: #0047D1; border: 1px solid #8AABFF; border-radius: 4px; min-height: 44px; padding: 8px 14px; font: 700 14px 'Atkinson Hyperlegible', sans-serif; } .ds-btn-outline:hover { background: #EEF3FF; border-color: #0057FF; } .ds-btn-outline:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }"
+    },
+    {
+      "name": "Severity Stamps",
+      "kind": "chip",
+      "refersTo": "badge-p1",
+      "description": "P1 solid red, P2 red outline, P3 blue outline.",
+      "html": "<span class=\"ds-stamp ds-p1\">Kritis (P1)</span> <span class=\"ds-stamp ds-p2\">Mayor (P2)</span> <span class=\"ds-stamp ds-p3\">Minor (P3)</span>",
+      "css": ".ds-stamp { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid; border-radius: 2px; font: 700 12px 'Atkinson Hyperlegible', sans-serif; font-variant-numeric: tabular-nums; } .ds-p1 { background: #E30613; color: #FFFFFF; border-color: #E30613; } .ds-p2 { background: #FFFFFF; color: #BC0510; border-color: #E30613; } .ds-p3 { background: #FFFFFF; color: #0047D1; border-color: #0057FF; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "description": "Ticket search field.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Cari #GK, ID SiPetruk, ruangan...\" />",
+      "css": ".ds-input { min-height: 44px; width: 280px; padding: 0 14px; background: #FFFFFF; color: #0A1E52; border: 1px solid #BFCBE6; border-radius: 5px; font: 400 14px 'Atkinson Hyperlegible', sans-serif; caret-color: #0057FF; } .ds-input::placeholder { color: #5D6E99; } .ds-input:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Tab Strip",
+      "kind": "nav",
+      "description": "Developer queue filters as a ruled strip.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-on\">Semua Tiket <b>7</b></button><button class=\"ds-tab\">Kritis P1 <b>2</b></button><button class=\"ds-tab\">Lewat SLA <b>0</b></button></div>",
+      "css": ".ds-tabs { display: inline-flex; border: 1.5px solid #0A1E52; background: #FFFFFF; } .ds-tab { min-height: 44px; padding: 8px 14px; border: 0; border-right: 1px solid #C6D3F2; background: transparent; color: #3B4F80; font: 700 13px 'Atkinson Hyperlegible', sans-serif; } .ds-tab:last-child { border-right: 0; } .ds-tab:hover { background: #EEF3FF; color: #0A1E52; } .ds-tab b { margin-left: 6px; padding: 1px 6px; font: 600 11px 'JetBrains Mono', monospace; background: #DCE3F3; } .ds-on { background: #0057FF; color: #FFFFFF; } .ds-on b { background: #FFFFFF; color: #0057FF; } .ds-tab:focus-visible { outline: 2px solid #E30613; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ruled Sheet",
+      "kind": "card",
+      "description": "White sheet framed by a plan-ink rule.",
+      "html": "<div class=\"ds-sheet\"><h3>Detail kavling B-14</h3><p>Paspor Rumah dan denah cacat Tipe 36/60. Data Simulasi Pilot.</p></div>",
+      "css": ".ds-sheet { background: #FFFFFF; border: 1.5px solid #0A1E52; border-radius: 2px; padding: 20px; color: #0A1E52; font: 400 15px 'Atkinson Hyperlegible', sans-serif; } .ds-sheet h3 { margin: 0 0 6px; font: 700 24px 'Barlow Condensed', sans-serif; text-transform: uppercase; } .ds-sheet p { margin: 0; color: #3B4F80; }"
+    },
+    {
+      "name": "Siteplan Plot Legend",
+      "kind": "custom",
+      "description": "Plot fills of the cluster siteplan.",
+      "html": "<ul class=\"ds-legend\"><li><i class=\"ds-p1f\">P1</i>Kritis P1 terbuka</li><li><i class=\"ds-act\"></i>Tiket aktif</li><li><i class=\"ds-clr\"></i>Terpantau, tanpa tiket aktif</li><li><i class=\"ds-oth\"></i>Kavling lain (ilustrasi)</li></ul>",
+      "css": ".ds-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 400 13px 'Atkinson Hyperlegible', sans-serif; color: #0A1E52; } .ds-legend li { display: flex; align-items: center; gap: 8px; } .ds-legend i { width: 24px; height: 16px; border: 1.5px solid #0A1E52; display: inline-flex; align-items: center; justify-content: center; font: 700 9px 'Barlow Condensed', sans-serif; font-style: normal; color: #FFFFFF; } .ds-p1f { background: #E30613; } .ds-act { background: #FFFFFF repeating-linear-gradient(135deg, #0057FF 0 1.7px, transparent 1.7px 4.2px); } .ds-clr { background: #E3EBFF; } .ds-oth { background: #FFFFFF; border: 1px solid #B9CDFF !important; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Brochure Siteplan",
+    "overview": "GaransiKu is drawn as the colored lot map every subsidized-home buyer sees on the marketing office wall: numbered kavling along white roads, a park in dot screen, a compass, a scale bar and a boxed legend. Every unit is a plot, and its warranty and defect status is how that plot is printed. The system is printed in two inks on white, the three BTN logo colours: blue carries structure and action, red is reserved for the buyer's own plot, Kritis P1 and SLA breach, white is the paper.",
+    "keyCharacteristics": [
+      "Blue-tinted siteplan paper, white sheets, navy hairline and 1.5px ink rules.",
+      "Condensed uppercase display type, highly legible body text, mono for IDs and numbers.",
+      "Near-square corners (2-6px) throughout.",
+      "Status told by fill weight and label, never by hue alone.",
+      "One authored motion: plots and pins reprint with a short ink fade when their state changes."
+    ],
+    "rules": [
+      { "name": "The Three Inks Rule", "body": "Only BTN blue, BTN red and white, plus the blue-derived tints and shades. Never add green, amber, teal or purple.", "section": "colors" },
+      { "name": "The Red Is Reserved Rule", "body": "Red marks the buyer's own plot, Kritis P1, SLA breach and duplicate-photo suspicion. It is never decoration.", "section": "colors" },
+      { "name": "The Not By Colour Alone Rule", "body": "Every status pairs its colour with a fill weight and a printed label.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Every SLA timer, retention day count, similarity percentage and score uses tabular figures.", "section": "typography" },
+      { "name": "The Printed Sheet Rule", "body": "If a surface would need a blur or a glow to read as separate, give it a rule instead.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do print status with fill weight plus a label: solid red P1, red outline P2, blue outline P3, blue hatch for active plots.",
+      "Do separate regions with 1.5px plan-ink rules and hairline kerb lines inside them.",
+      "Do keep IDs, ticket numbers and timestamps in JetBrains Mono, and every count or timer tabular.",
+      "Do label every simulated figure \"Data Simulasi Pilot\" and every assumption \"Estimasi Hipotetis\"."
+    ],
+    "donts": [
+      "Don't use any hue outside BTN blue, BTN red and white (no green, amber, teal, indigo or purple).",
+      "Don't use glass, backdrop blur, gradients, glows or \"AI shimmer\" effects.",
+      "Don't put eyebrow labels or kickers above headings.",
+      "Don't use bouncing or overshooting motion; the only authored motion is the ink fade.",
+      "Don't draw scores as rings or sparklines; use the scale bar.",
+      "Don't write em dashes in UI copy or seed data."
+    ]
+  }
+}

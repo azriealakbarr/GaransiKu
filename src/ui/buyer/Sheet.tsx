@@ -138,7 +138,7 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
         onClick={onClose}
         className="absolute inset-0"
         style={{
-          background: 'rgba(15, 23, 42, 0.42)',
+          background: 'rgba(10, 30, 82, 0.42)',
           opacity: visible ? Math.max(0.2, 1 - dragY / 400) : 0,
           transition: dragging ? 'none' : 'opacity 280ms ease',
         }}
@@ -154,14 +154,14 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
           aria-labelledby={titleId}
           tabIndex={-1}
           className={`glass-regular pointer-events-auto flex w-full flex-col outline-none ${
-            isSheet ? 'max-h-[88dvh] rounded-t-[28px]' : 'max-h-[86dvh] rounded-[24px]'
+            isSheet ? 'max-h-[88dvh] rounded-t-[4px]' : 'max-h-[86dvh] rounded-[4px]'
           }`}
           style={{
             pointerEvents: 'auto',
             transform: panelTransform,
             opacity: isSheet ? 1 : visible ? 1 : 0,
             transition: dragging ? 'none' : 'transform 440ms var(--ease-spring), opacity 220ms ease',
-            background: 'rgba(255, 255, 255, 0.94)',
+            background: '#FFFFFF',
           }}
         >
           {isSheet && (
@@ -173,18 +173,18 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
               onPointerCancel={onHandleUp}
               aria-hidden
             >
-              <span className="h-[5px] w-10 rounded-full bg-slate-400/70" />
+              <span className="h-[4px] w-10 bg-[#0A1E52]" />
             </div>
           )}
           <div className={`flex items-center justify-between gap-3 px-5 ${isSheet ? 'pb-2' : 'pt-4 pb-2'}`}>
-            <h2 id={titleId} className="text-[19px] leading-tight font-bold tracking-[-0.02em] text-ink-primary">
+            <h2 id={titleId} className="text-[24px] leading-tight font-bold text-ink-primary uppercase">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup"
-              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-ink-primary"
+              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border-[1.5px] border-[#0A1E52] bg-white text-ink-primary"
             >
               <X size={20} aria-hidden />
             </button>

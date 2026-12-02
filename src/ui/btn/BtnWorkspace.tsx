@@ -24,6 +24,7 @@ import { DuplicateCompareModal } from '../buyer/DuplicateCompareModal'
 import { FloorplanCanvas } from '../buyer/FloorplanCanvas'
 import { WARRANTY_STYLE } from '../buyer/format'
 import { Sheet } from '../buyer/Sheet'
+import { ClusterSiteplan, SiteplanLegend, plotStatusFor } from '../siteplan/ClusterSiteplan'
 
 interface Props {
   state: AppState
@@ -35,43 +36,28 @@ interface Props {
 type PeriodWindow = '30D' | '90D' | 'ALL'
 type RiskFilter = 'ALL' | RiskCategory
 
-function ScoreRing({ score, risk }: { score: number; risk: RiskCategory }) {
-  const radius = 30
-  const circumference = 2 * Math.PI * radius
+/** Score printed on a 0-100 scale bar with the 60 and 80 thresholds marked, like a siteplan scale. */
+function ScoreScale({ score, risk }: { score: number; risk: RiskCategory }) {
   const clamped = Math.max(0, Math.min(100, score))
-  const offset = circumference - (clamped / 100) * circumference
-  const stroke =
-    risk === 'HIJAU' ? '#007A3D' : risk === 'PANTAU' ? '#FF9500' : '#FF3B30'
-
+  const ink = risk === 'RISIKO_TINGGI' ? '#E30613' : '#0057FF'
   return (
-    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
-      <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke="#E2E8F0"
-          strokeWidth="7"
-        />
-        <circle
-          cx="40"
-          cy="40"
-          r={radius}
-          fill="none"
-          stroke={stroke}
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          transform="rotate(-90 40 40)"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[19px] leading-none font-extrabold text-ink-primary tabular-nums">
+    <div className="w-full">
+      <div className="flex items-baseline gap-2">
+        <span className="font-display text-[44px] leading-none font-bold tabular-nums" style={{ color: risk === 'RISIKO_TINGGI' ? '#BC0510' : '#0A1E52' }}>
           {clamped}
         </span>
-        <span className="mt-0.5 text-[10px] font-bold text-ink-secondary">SKOR</span>
+        <span className="text-[13px] font-bold text-ink-secondary">/ 100 Skor Mutu</span>
+      </div>
+      <div className="relative mt-2 h-3 border border-[#0A1E52] bg-white" aria-hidden="true">
+        <div className="h-full" style={{ width: `${clamped}%`, background: ink, transition: 'width 500ms var(--ease-ios)' }} />
+        <span className="absolute -top-1 bottom-[-4px] w-px bg-[#0A1E52]" style={{ left: '60%' }} />
+        <span className="absolute -top-1 bottom-[-4px] w-px bg-[#0A1E52]" style={{ left: '80%' }} />
+      </div>
+      <div className="relative mt-1 h-3 font-mono text-[10px] text-[#5D6E99]" aria-hidden="true">
+        <span className="absolute left-0">0</span>
+        <span className="absolute -translate-x-1/2" style={{ left: '60%' }}>60</span>
+        <span className="absolute -translate-x-1/2" style={{ left: '80%' }}>80</span>
+        <span className="absolute right-0">100</span>
       </div>
     </div>
   )
@@ -130,6 +116,16 @@ export function BtnWorkspace({
     [state.units, visibleDevIds],
   )
 
+  const projectSheets = useMemo(() => {
+    const groups = new Map<string, ReturnType<typeof plotStatusFor>[]>()
+    for (const u of visibleUnits) {
+      const list = groups.get(u.projectName) ?? []
+      list.push(plotStatusFor(u, state.tickets))
+      groups.set(u.projectName, list)
+    }
+    return Array.from(groups, ([projectName, plots]) => ({ projectName, plots }))
+  }, [visibleUnits, state.tickets])
+
   const timelyOrOnTrack = periodFilteredTickets.filter((t) => {
     const s = getTicketSlaStatus(t, effectiveNow)
     return s === 'ON_TRACK' || s === 'APPROACHING_SLA' || s === 'RESOLVED_ON_TIME'
@@ -145,22 +141,17 @@ export function BtnWorkspace({
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Executive Header & Multi-Filter Bar */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-900/8 pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b-[1.5px] border-[#0A1E52] pb-5 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D6E]/10 px-3 py-1 font-mono text-[12px] font-bold text-[#0F3D6E]">
-              <Landmark size={14} aria-hidden="true" />
-              KONSOL RISIKO AGUNAN & KEMITRAAN BANK BTN
-            </span>
-            <span className="rounded-full bg-amber-500/14 px-2.5 py-1 font-mono text-[11px] font-bold text-[#9A4400]">
-              Data Simulasi Pilot FLPP
-            </span>
-          </div>
-          <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[32px]">
+          <h1 className="text-[34px] leading-[1] font-bold text-ink-primary sm:text-[44px]">
             Pemantauan Mutu Pasca-BAST & Kelayakan Retensi
           </h1>
           <p className="mt-1 text-[14px] text-ink-secondary">
             Sinyal peringatan dini kualitas bangunan agunan KPR, kepatuhan SLA pengembang, dan rekomendasi pencairan dana retensi / plafon KYG.
+          </p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#E30613] bg-white px-2 py-0.5 text-[12px] font-bold text-[#BC0510]">
+            <Landmark size={13} aria-hidden="true" />
+            Konsol Risiko Agunan BTN, Data Simulasi Pilot FLPP
           </p>
         </div>
 
@@ -185,7 +176,7 @@ export function BtnWorkspace({
                 aria-pressed={active}
                 onClick={() => setPeriod(id)}
                 className={`pressable min-h-11 rounded-xl px-3.5 py-2 text-[13px] font-bold ${
-                  active ? 'bg-white text-[#0F3D6E] shadow-2xs' : 'text-ink-secondary hover:text-ink-primary'
+                  active ? 'bg-white text-[#0057FF] ' : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 {label}
@@ -237,19 +228,19 @@ export function BtnWorkspace({
       <section aria-label="Peringatan dini portofolio" className="mt-6">
         {visibleWarnings.length > 0 ? (
           <div
-            className="rounded-3xl p-5 sm:p-6"
+            className="hatch-red rounded-[2px] p-5 sm:p-6"
             style={{
-              background: 'linear-gradient(135deg, #FFF5F5 0%, #FFFBEB 100%)',
-              border: '1px solid rgba(215, 0, 21, 0.22)',
+              backgroundColor: '#FFF1F1',
+              border: '1.5px solid #E30613',
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D70015] text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[2px] bg-[#E30613] text-white">
                   <ShieldAlert size={20} aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-[17px] font-extrabold text-[#991B1B] tabular-nums">
+                  <h2 className="text-[22px] leading-tight font-bold text-[#970611] uppercase tabular-nums">
                     {`Early Warning Agunan Aktif (${visibleWarnings.length} Sinyal Risiko)`}
                   </h2>
                   <p className="text-[13px] text-ink-secondary">
@@ -267,13 +258,13 @@ export function BtnWorkspace({
                 return (
                   <li
                     key={warning.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-white/95 p-3.5 ring-1 ring-slate-900/8"
+                    className="flex items-center justify-between gap-3 rounded-[2px] border border-[#F98F94] bg-white p-3.5"
                   >
                     <div className="flex min-w-0 items-start gap-2.5">
                       {warning.kind === 'DUPLICATE_PHOTO' ? (
-                        <FileWarning size={18} className="mt-0.5 shrink-0 text-[#C81E3A]" aria-hidden="true" />
+                        <FileWarning size={18} className="mt-0.5 shrink-0 text-[#BC0510]" aria-hidden="true" />
                       ) : (
-                        <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#B25000]" aria-hidden="true" />
+                        <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#970611]" aria-hidden="true" />
                       )}
                       <span className="text-[13px] leading-snug font-semibold text-ink-primary">
                         {warning.message}
@@ -284,7 +275,7 @@ export function BtnWorkspace({
                       <button
                         type="button"
                         onClick={() => setCompareTicket(ticket)}
-                        className="pressable shrink-0 rounded-xl bg-rose-500/12 px-3 py-2 text-[12px] font-bold text-[#C81E3A] min-h-11"
+                        className="pressable min-h-11 shrink-0 rounded-[4px] border-[1.5px] border-[#E30613] bg-white px-3 py-2 text-[12px] font-bold text-[#BC0510] hover:bg-[#FFF1F1]"
                       >
                         Cek Bukti
                       </button>
@@ -303,7 +294,7 @@ export function BtnWorkspace({
             </ul>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-2xl border border-emerald-700/25 bg-emerald-500/10 p-4 text-[#007A3D]">
+          <div className="flex items-center gap-3 rounded-[2px] border-[1.5px] border-[#0057FF] bg-white p-4 text-[#0047D1]">
             <ShieldCheck size={22} aria-hidden="true" />
             <p className="text-[14px] font-bold">
               Portofolio Terkendali: Tidak ditemukan pelanggaran SLA, lonjakan tiket kritis, atau duplikasi foto pada filter saat ini.
@@ -313,10 +304,10 @@ export function BtnWorkspace({
       </section>
 
       {/* Portfolio Aggregate Metrics */}
-      <section aria-label="Metrik agregat portofolio BTN" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card-swift p-5">
-          <p className="text-[12px] font-bold text-ink-secondary uppercase">Unit Agunan Terpantau</p>
-          <p className="mt-2 font-mono text-[32px] leading-none font-extrabold text-[#0F3D6E] tabular-nums">
+      <section aria-label="Metrik agregat portofolio BTN" className="mt-6 grid border-[1.5px] border-[#0A1E52] bg-white sm:grid-cols-2 lg:grid-cols-4 [&>div]:border-[#C6D3F2] [&>div:not(:last-child)]:border-b sm:[&>div:nth-child(odd)]:border-r lg:[&>div:not(:last-child)]:border-r lg:[&>div]:border-b-0">
+        <div className="p-5">
+          <p className="text-[13px] font-bold text-ink-secondary">Unit Agunan Terpantau</p>
+          <p className="font-display mt-2 text-[44px] leading-none font-bold text-[#0057FF] tabular-nums">
             {visibleUnits.length}
           </p>
           <p className="mt-1.5 text-[12px] text-ink-secondary tabular-nums">
@@ -324,9 +315,9 @@ export function BtnWorkspace({
           </p>
         </div>
 
-        <div className="card-swift p-5">
-          <p className="text-[12px] font-bold text-ink-secondary uppercase">Rasio Tepat SLA Portofolio</p>
-          <p className="mt-2 font-mono text-[32px] leading-none font-extrabold text-[#0B6E66] tabular-nums">
+        <div className="p-5">
+          <p className="text-[13px] font-bold text-ink-secondary">Rasio Tepat SLA Portofolio</p>
+          <p className="font-display mt-2 text-[44px] leading-none font-bold text-[#0047D1] tabular-nums">
             {`${portfolioSlaPct}%`}
           </p>
           <p className="mt-1.5 text-[12px] text-ink-secondary">
@@ -334,9 +325,9 @@ export function BtnWorkspace({
           </p>
         </div>
 
-        <div className="card-swift p-5">
-          <p className="text-[12px] font-bold text-ink-secondary uppercase">Mitra Layak Cair Retensi</p>
-          <p className="mt-2 font-mono text-[32px] leading-none font-extrabold text-[#007A3D] tabular-nums">
+        <div className="p-5">
+          <p className="text-[13px] font-bold text-ink-secondary">Mitra Layak Cair Retensi</p>
+          <p className="font-display mt-2 text-[44px] leading-none font-bold text-[#0047D1] tabular-nums">
             {`${retentionReadyDevelopers}/${filteredScorecards.length || 0}`}
           </p>
           <p className="mt-1.5 text-[12px] text-ink-secondary">
@@ -344,9 +335,9 @@ export function BtnWorkspace({
           </p>
         </div>
 
-        <div className="card-swift p-5">
-          <p className="text-[12px] font-bold text-ink-secondary uppercase">Developer Risiko Tinggi</p>
-          <p className="mt-2 font-mono text-[32px] leading-none font-extrabold text-[#D70015] tabular-nums">
+        <div className="p-5">
+          <p className="text-[13px] font-bold text-ink-secondary">Developer Risiko Tinggi</p>
+          <p className="font-display mt-2 text-[44px] leading-none font-bold text-[#BC0510] tabular-nums">
             {highRiskDevelopers}
           </p>
           <p className="mt-1.5 text-[12px] text-ink-secondary">
@@ -359,7 +350,7 @@ export function BtnWorkspace({
       <section aria-label="Peringkat skor mutu developer mitra" className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-[22px] font-extrabold tracking-tight text-ink-primary">
+            <h2 className="text-[30px] leading-tight font-bold text-ink-primary uppercase">
               Developer Quality Scorecard & Rekomendasi Kredit
             </h2>
             <p className="text-[14px] text-ink-secondary">
@@ -390,53 +381,55 @@ export function BtnWorkspace({
             {filteredScorecards.map((sc) => {
               const badge =
                 sc.riskCategory === 'HIJAU'
-                  ? { text: '#007A3D', bg: 'rgba(52, 199, 89, 0.14)', label: 'HIJAU • AMAN' }
+                  ? { text: '#FFFFFF', bg: '#0057FF', border: '#0057FF', label: 'HIJAU, AMAN' }
                   : sc.riskCategory === 'PANTAU'
-                    ? { text: '#B25000', bg: 'rgba(255, 149, 0, 0.15)', label: 'PANTAU' }
-                    : { text: '#D70015', bg: 'rgba(255, 59, 48, 0.14)', label: 'RISIKO TINGGI' }
+                    ? { text: '#0047D1', bg: '#FFFFFF', border: '#0057FF', label: 'PANTAU' }
+                    : { text: '#FFFFFF', bg: '#E30613', border: '#E30613', label: 'RISIKO TINGGI' }
 
               return (
                 <article key={sc.developerId} className="card-swift flex flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <div className="flex items-start gap-4">
-                      <ScoreRing score={sc.score} risk={sc.riskCategory} />
-
+                    <div className="flex flex-col gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[12px] font-semibold text-ink-secondary">{sc.kanwil}</span>
                           <span
-                            className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold"
-                            style={{ color: badge.text, background: badge.bg }}
+                            className="rounded-[2px] border-[1.5px] px-2 py-0.5 text-[12px] font-bold"
+                            style={{ color: badge.text, background: badge.bg, borderColor: badge.border }}
                           >
                             {badge.label}
                           </span>
                         </div>
-                        <h3 className="mt-1 text-[18px] leading-snug font-extrabold text-ink-primary">
+                        <h3 className="mt-1 text-[24px] leading-tight font-bold text-ink-primary">
                           {sc.developerName}
                         </h3>
 
-                        <dl className="mt-3 grid grid-cols-4 gap-2 text-center text-[11px]">
-                          <div className="rounded-xl bg-[#F8FAFC] p-2">
+                        <div className="mt-3">
+                          <ScoreScale score={sc.score} risk={sc.riskCategory} />
+                        </div>
+
+                        <dl className="mt-3 grid grid-cols-4 border border-[#C6D3F2] text-center text-[12px]">
+                          <div className="border-r border-[#C6D3F2] p-2 last:border-r-0">
                             <dt className="text-ink-secondary">Tiket</dt>
                             <dd className="font-mono text-[14px] font-extrabold text-ink-primary tabular-nums">
                               {sc.ticketCount}
                             </dd>
                           </div>
-                          <div className="rounded-xl bg-[#F8FAFC] p-2">
+                          <div className="border-r border-[#C6D3F2] p-2 last:border-r-0">
                             <dt className="text-ink-secondary">P1 Aktif</dt>
-                            <dd className="font-mono text-[14px] font-extrabold text-[#D70015] tabular-nums">
+                            <dd className="font-mono text-[14px] font-extrabold text-[#BC0510] tabular-nums">
                               {sc.openCriticalCount}
                             </dd>
                           </div>
-                          <div className="rounded-xl bg-[#F8FAFC] p-2">
+                          <div className="border-r border-[#C6D3F2] p-2 last:border-r-0">
                             <dt className="text-ink-secondary">Lewat SLA</dt>
-                            <dd className="font-mono text-[14px] font-extrabold text-[#B25000] tabular-nums">
+                            <dd className="font-mono text-[14px] font-extrabold text-[#970611] tabular-nums">
                               {sc.breachedTicketCount}
                             </dd>
                           </div>
-                          <div className="rounded-xl bg-[#F8FAFC] p-2">
+                          <div className="border-r border-[#C6D3F2] p-2 last:border-r-0">
                             <dt className="text-ink-secondary">Duplikat</dt>
-                            <dd className="font-mono text-[14px] font-extrabold text-[#C81E3A] tabular-nums">
+                            <dd className="font-mono text-[14px] font-extrabold text-[#BC0510] tabular-nums">
                               {sc.duplicateAlertCount}
                             </dd>
                           </div>
@@ -446,16 +439,15 @@ export function BtnWorkspace({
 
                     {/* Bank Credit Action Recommendation */}
                     <div
-                      className="mt-4 rounded-2xl p-3.5 text-[13px]"
+                      className={`mt-4 rounded-[2px] p-3.5 text-[13px] ${sc.retentionReleaseEligible ? '' : 'hatch-red'}`}
                       style={{
-                        background: sc.retentionReleaseEligible
-                          ? 'rgba(52, 199, 89, 0.10)'
-                          : 'rgba(255, 149, 0, 0.12)',
+                        backgroundColor: sc.retentionReleaseEligible ? '#EEF3FF' : '#FFF1F1',
+                        border: `1.5px solid ${sc.retentionReleaseEligible ? '#0057FF' : '#E30613'}`,
                       }}
                     >
                       <p
                         className="flex items-center gap-1.5 font-bold"
-                        style={{ color: sc.retentionReleaseEligible ? '#007A3D' : '#9A4400' }}
+                        style={{ color: sc.retentionReleaseEligible ? '#0047D1' : '#970611' }}
                       >
                         {sc.retentionReleaseEligible ? (
                           <CheckCircle2 size={16} aria-hidden="true" />
@@ -488,14 +480,38 @@ export function BtnWorkspace({
 
       {/* PETA MUTU KLASTER & UNIT PASCA-BAST */}
       <section aria-label="Peta mutu per proyek dan klaster" className="mt-10">
-        <h2 className="text-[22px] font-extrabold tracking-tight text-ink-primary">
+        <h2 className="text-[30px] leading-tight font-bold text-ink-primary uppercase">
           Peta Mutu Proyek & Unit Agunan Pasca-BAST
         </h2>
         <p className="text-[14px] text-ink-secondary">
           Inspeksi kondisi fisik unit rumah subsidi per ID Konstruksi SiPetruk beserta sebaran titik cacat pada denah.
         </p>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* One printed siteplan sheet per project; monitored plots open the unit floorplan */}
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {projectSheets.map((sheet) => (
+            <figure key={sheet.projectName} className="border-[1.5px] border-[#0A1E52] bg-white">
+              <div className="overflow-x-auto bg-[#F3F6FD]">
+                <ClusterSiteplan
+                  title={`Siteplan ${sheet.projectName}. ${sheet.plots.length} unit terpantau.`}
+                  plots={sheet.plots}
+                  roadName={sheet.projectName}
+                  onSelect={(u) => setInspectedUnit(u)}
+                  className="min-w-[520px]"
+                />
+              </div>
+              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-[#0A1E52] px-3 py-2">
+                <span className="font-display text-[17px] font-bold text-ink-primary uppercase">{sheet.projectName}</span>
+                <span className="text-[12px] font-bold text-ink-secondary tabular-nums">
+                  {`${sheet.plots.filter((pl) => pl.status === 'CRITICAL').length} kavling P1, ${sheet.plots.filter((pl) => pl.status === 'ACTIVE').length} aktif, ${sheet.plots.filter((pl) => pl.status === 'CLEAR').length} bersih`}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <SiteplanLegend className="mt-3 sm:grid-cols-2 lg:grid-cols-4" />
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleUnits.map((unit) => {
             const w = getWarrantyStatus(unit, effectiveNow)
             const wStyle = WARRANTY_STYLE[w.tone]
@@ -509,26 +525,22 @@ export function BtnWorkspace({
               <article key={unit.sipetrukId} className="card-swift flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[12px] font-extrabold text-[#0F3D6E]">
+                    <span className="font-mono text-[12px] font-extrabold text-[#0057FF]">
                       {unit.sipetrukId}
                     </span>
                     <span
-                      className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums"
+                      className={`rounded-[2px] border-[1.5px] px-2 py-0.5 text-[12px] font-bold tabular-nums ${p1 === 0 && openCount > 0 ? 'hatch-red' : ''}`}
                       style={{
-                        color: p1 > 0 ? '#D70015' : openCount > 0 ? '#B25000' : '#007A3D',
-                        background:
-                          p1 > 0
-                            ? 'rgba(255,59,48,0.12)'
-                            : openCount > 0
-                              ? 'rgba(255,149,0,0.14)'
-                              : 'rgba(52,199,89,0.14)',
+                        color: p1 > 0 ? '#FFFFFF' : openCount > 0 ? '#970611' : '#FFFFFF',
+                        backgroundColor: p1 > 0 ? '#E30613' : openCount > 0 ? '#FFFFFF' : '#0057FF',
+                        borderColor: p1 > 0 ? '#E30613' : openCount > 0 ? '#E30613' : '#0057FF',
                       }}
                     >
                       {p1 > 0 ? `${p1} P1 Kritis` : openCount > 0 ? `${openCount} Aktif` : 'Unit Sehat'}
                     </span>
                   </div>
 
-                  <h3 className="mt-2 text-[17px] font-extrabold text-ink-primary">{unit.projectName}</h3>
+                  <h3 className="mt-2 text-[21px] leading-tight font-bold text-ink-primary">{unit.projectName}</h3>
                   <p className="mt-0.5 flex items-center gap-1 text-[13px] text-ink-secondary">
                     <MapPin size={14} aria-hidden="true" />
                     {`${unit.address} • Tipe ${unit.unitType}`}
@@ -536,14 +548,14 @@ export function BtnWorkspace({
                   <p className="mt-1 text-[12px] font-medium text-ink-secondary">{dev?.name ?? '-'}</p>
 
                   {/* Warranty progress */}
-                  <div className="mt-4 rounded-xl bg-[#F8FAFC] p-3 ring-1 ring-slate-900/6">
+                  <div className="mt-4 rounded-xl bg-[#F5F7FD] p-3 border border-[#C6D3F2]">
                     <div className="flex items-center justify-between text-[12px] font-bold">
                       <span className="text-ink-secondary">Masa Retensi BAST</span>
                       <span className="font-mono text-ink-primary tabular-nums">
                         {`${w.remainingDays}/${w.retentionDays} hari`}
                       </span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                    <div className="mt-2 h-2 overflow-hidden rounded-[2px] bg-slate-200">
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${pct}%`, background: wStyle.bar }}

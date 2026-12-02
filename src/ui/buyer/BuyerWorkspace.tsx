@@ -72,7 +72,7 @@ export function BuyerWorkspace({ state, now, onEvent, onCopySipetruk, onToast }:
   const meta = TAB_META[tab]
 
   return (
-    <div className="buyer-root relative mx-auto min-h-dvh w-full max-w-[430px] bg-canvas md:shadow-[0_0_0_1px_rgba(15,23,42,0.1),0_30px_80px_-24px_rgba(15,23,42,0.4)]">
+    <div className="buyer-root relative mx-auto min-h-dvh w-full max-w-[430px] bg-canvas md:border-x-[1.5px] md:border-[#0A1E52]">
       <BuyerHeader
         title={meta.title}
         subtitle={meta.subtitle}

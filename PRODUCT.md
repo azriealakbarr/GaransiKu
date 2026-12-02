@@ -55,6 +55,7 @@ What it adds, per unit ID: a defect log with verified photo evidence, a warranty
 - Neutral, evidence-based labels: never blame the resident or accuse the developer. Examples: `Terindikasi Kemiripan 94%`, `Melewati Batas SLA`, `Menunggu Verifikasi Penghuni`.
 - No em dash anywhere in UI copy or seed data.
 - No logo or official BTN brand assets are in the repo; do not imply BTN endorsement.
+- Palette pinned by the owner (Dec 2026): only the three BTN logo colours, BTN blue, BTN red and white. Tints and shades of the blue may carry ink and secondary surfaces; no other hues (no green, amber, teal or indigo). Status must therefore never rely on colour alone: pair every colour with a text label, icon or pattern.
 - Redesign constraint from the owner (Dec 2026): the current deployed look reads as AI-generated and should feel made by people. The redesign must keep the existing site structure (sections, order, flows, three-role workspaces, demo controls) and all functionality. The current visual treatment is evidence of what to move away from, not a reference.
 
 ## Evidence on Hand

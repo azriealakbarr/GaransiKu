@@ -47,14 +47,14 @@ export function BuyerHeader({ title, subtitle, offlineQueueCount, isOffline, onO
       <div className="sticky top-0 z-30">
         <div
           aria-hidden
-          className="glass-ultra-thin absolute inset-0 border-x-0 border-t-0"
-          style={{ opacity: 'var(--collapse, 0)', borderBottom: '1px solid rgba(15, 23, 42, 0.08)' }}
+          className="absolute inset-0 bg-white"
+          style={{ opacity: 'var(--collapse, 0)', borderBottom: '1.5px solid #0A1E52' }}
         />
         <div className="relative flex h-[52px] items-center justify-between px-4" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <span aria-hidden className="w-11" />
           <p
             aria-hidden
-            className="absolute inset-x-16 text-center text-[17px] font-semibold tracking-[-0.01em] text-ink-primary"
+            className="font-display absolute inset-x-16 text-center text-[19px] font-bold tracking-[0.03em] text-ink-primary uppercase"
             style={{ opacity: 'var(--collapse, 0)' }}
           >
             {title}
@@ -63,7 +63,7 @@ export function BuyerHeader({ title, subtitle, offlineQueueCount, isOffline, onO
             type="button"
             onClick={onOpenScan}
             aria-label="Buka Scan QR atau Input ID Konstruksi SiPetruk"
-            className="glass-ultra-thin pressable relative flex h-11 w-11 items-center justify-center rounded-full text-ink-primary shadow-[0_4px_12px_-2px_rgba(15,23,42,0.18)]"
+            className="pressable relative flex h-11 w-11 items-center justify-center rounded-[2px] border-[1.5px] border-[#0A1E52] bg-white text-ink-primary"
           >
             <QrCode size={22} aria-hidden />
           </button>
@@ -72,8 +72,8 @@ export function BuyerHeader({ title, subtitle, offlineQueueCount, isOffline, onO
           <div className="relative flex justify-center pb-2">
             <span
               role="status"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold tabular-nums"
-              style={{ background: 'rgba(15, 23, 42, 0.92)', color: '#FDE68A' }}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-[2px] px-3 text-[13px] font-bold tabular-nums"
+              style={{ background: '#E30613', color: '#FFFFFF' }}
             >
               <WifiOff size={14} aria-hidden />
               {isOffline
@@ -86,7 +86,7 @@ export function BuyerHeader({ title, subtitle, offlineQueueCount, isOffline, onO
 
       <div className="px-4 pt-1 pb-3">
         <h1
-          className="origin-left text-[32px] leading-[1.1] font-bold tracking-[-0.025em] text-ink-primary"
+          className="origin-left text-[36px] leading-[1] font-bold text-ink-primary"
           style={{
             opacity: 'calc(1 - var(--collapse, 0) * 1.1)',
             transform: reducedMotion ? 'none' : 'scale(calc(1 - var(--collapse, 0) * 0.47))',

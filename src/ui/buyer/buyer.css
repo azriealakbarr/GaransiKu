@@ -4,13 +4,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* White text on the shared teal gradient needs a darker ramp to reach WCAG AA for large bold text. */
-.buyer-root .btn-swift-accent {
-  background: linear-gradient(180deg, #0F9A8E 0%, #0B6E66 100%);
-}
 .buyer-root .btn-swift-accent:disabled,
 .buyer-root .btn-swift-primary:disabled {
-  background: #94A3B8;
+  background: #8B9BC2;
   box-shadow: none;
   color: #FFFFFF;
   cursor: not-allowed;
@@ -23,64 +19,43 @@
 }
 
 .buyer-root :where(button, a, input, select, textarea, [role='slider'], [tabindex='0']):focus-visible {
-  outline: 3px solid #0F3D6E;
+  outline: 2px solid #E30613;
   outline-offset: 2px;
 }
 .buyer-on-dark :where(button, a, [tabindex='0']):focus-visible {
   outline-color: #FFFFFF;
 }
 
-/* Pin drop with spring overshoot. */
+/* Pins print in with the same ink fade as the siteplan plots; no bounce, no halo. */
 @keyframes buyer-pin-drop {
-  0% {
-    transform: translateY(-28px) scale(0.5);
+  from {
     opacity: 0;
+    filter: saturate(0.2) brightness(1.25);
   }
-  60% {
-    transform: translateY(3px) scale(1.08);
+  to {
     opacity: 1;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
+    filter: none;
   }
 }
 .buyer-pin-drop {
-  animation: buyer-pin-drop 560ms var(--ease-spring) both;
+  animation: buyer-pin-drop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes buyer-pin-halo {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-.buyer-pin-halo {
-  animation: buyer-pin-halo 1600ms ease-out 2;
-}
-
-/* AI scanning shimmer: indigo to teal band sweeping across the photo. */
+/* Fingerprint pass: a single blue scan line moving down the photo, like a plan being read. */
 @keyframes buyer-scan-sweep {
   0% {
-    transform: translateX(-120%);
+    transform: translateY(-100%);
   }
   100% {
-    transform: translateX(320%);
+    transform: translateY(900%);
   }
 }
 .buyer-scan-band {
-  background: linear-gradient(
-    100deg,
-    rgba(88, 86, 214, 0) 0%,
-    rgba(88, 86, 214, 0.55) 35%,
-    rgba(13, 148, 136, 0.6) 65%,
-    rgba(13, 148, 136, 0) 100%
-  );
-  animation: buyer-scan-sweep 900ms var(--ease-ios) infinite;
+  height: 12%;
+  width: 100% !important;
+  background: rgba(0, 87, 255, 0.18);
+  border-bottom: 2px solid #0057FF;
+  animation: buyer-scan-sweep 1100ms linear infinite;
 }
 
 /* Skeleton-style shimmer for the pending verification line. */
@@ -93,7 +68,7 @@
   }
 }
 .buyer-shimmer {
-  background: linear-gradient(90deg, rgba(88, 86, 214, 0.1), rgba(13, 148, 136, 0.22), rgba(88, 86, 214, 0.1));
+  background: linear-gradient(90deg, #ECF0FA, #DCE3F3, #ECF0FA);
   background-size: 200% 100%;
   animation: buyer-shimmer 1200ms linear infinite;
 }
@@ -142,7 +117,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .buyer-pin-halo,
   .buyer-scan-band,
   .buyer-shimmer {
     animation: none !important;
