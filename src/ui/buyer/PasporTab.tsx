@@ -4,7 +4,6 @@ import { getActiveUnit, getWarrantyStatus } from '../../core/selectors'
 import { DefectPinSheet } from './DefectPinSheet'
 import { FloorplanCanvas } from './FloorplanCanvas'
 import { PasporWalletCard } from './PasporWalletCard'
-import { SEVERITY_SHORT, SEVERITY_STYLE } from './format'
 
 interface Props {
   state: AppState
@@ -20,7 +19,7 @@ export function PasporTab({ state, effectiveNow, onCopy, onOpenTicket }: Props) 
   if (!unit) {
     return (
       <section className="card-swift p-5 text-[15px] text-ink-secondary">
-        Unit tidak ditemukan. Buka tombol Scan QR / Input ID di bagian atas untuk memilih unit.
+        Unit tidak ditemukan. Buka tombol CARI ID di bagian atas untuk memilih nomor SiPetruk.
       </section>
     )
   }
@@ -36,50 +35,50 @@ export function PasporTab({ state, effectiveNow, onCopy, onOpenTicket }: Props) 
       <PasporWalletCard unit={unit} warranty={warranty} developerName={developer?.name ?? '-'} onCopy={onCopy} />
 
       <section aria-labelledby="denah-title" className="card-swift p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 border-b border-dashed border-[#78350F]/40 pb-2.5">
           <div>
-            <h2 id="denah-title" className="text-[19px] font-bold tracking-[-0.02em]">
-              Denah Rumah
+            <h2 id="denah-title" className="text-[18px] font-extrabold tracking-tight text-ink-primary">
+              Peta Tempelan Lakban Cek Fisik
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-secondary">{`Tipe ${unit.unitType} \u2022 Ketuk pin untuk melihat detail`}</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-secondary">
+              {`Denah Tipe ${unit.unitType} • Ketuk potongan lakban untuk melihat bukti foto`}
+            </p>
           </div>
-          <span className="shrink-0 rounded-full bg-slate-900/[0.07] px-2.5 py-1 text-[12px] font-bold text-ink-primary tabular-nums">
-            {`${active.length} aktif`}
+          <span className="shrink-0 rounded-[2px] border border-[#78350F] bg-[#FDE68A] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#78350F] tabular-nums">
+            {`${active.length} AKTIF`}
           </span>
         </div>
 
         <div className="mt-3">
           <FloorplanCanvas
-            // Remount on unit change so pins drop in again.
             key={unit.sipetrukId}
             tickets={tickets}
             onSelectTicket={(t) => setSelectedId(t.id)}
           />
         </div>
 
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] font-semibold text-ink-secondary" aria-label="Legenda pin">
-          {(['CRITICAL', 'MAJOR', 'MINOR'] as const).map((s) => (
-            <li key={s} className="flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
-                style={{ background: SEVERITY_STYLE[s].solid, boxShadow: '0 0 0 1px rgba(15,23,42,0.25)' }}
-              />
-              {SEVERITY_SHORT[s]}
-            </li>
-          ))}
-          <li className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
-              style={{ background: '#34C759', boxShadow: '0 0 0 1px rgba(15,23,42,0.25)' }}
-            />
-            Selesai
+        {/* Masking Tape Marker Legend */}
+        <ul
+          className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold"
+          aria-label="Legenda spidol lakban"
+        >
+          <li className="masking-tape px-2 py-0.5 font-mono font-extrabold text-[#991B1B]">
+            P1: SPIDOL MERAH (KRITIS)
+          </li>
+          <li className="masking-tape px-2 py-0.5 font-mono font-extrabold text-[#9A3412]">
+            P2: ORANYE (MAYOR)
+          </li>
+          <li className="masking-tape px-2 py-0.5 font-mono font-extrabold text-[#1E40AF]">
+            P3: BIRU (MINOR)
+          </li>
+          <li className="masking-tape px-2 py-0.5 font-mono font-extrabold text-[#166534]">
+            OK: SELESAI
           </li>
         </ul>
+
         {tickets.length === 0 && (
-          <p className="mt-3 rounded-xl bg-slate-900/[0.05] p-3 text-[14px] text-ink-secondary">
-            Belum ada cacat dilaporkan untuk unit ini. Buka tab Lapor untuk menandai titik cacat di denah.
+          <p className="mt-3 rounded-[3px] border border-dashed border-[#78350F]/40 bg-white p-3 text-[13.5px] text-ink-secondary">
+            Belum ada lakban cacat ditempelkan pada unit ini. Buka tab Lapor untuk menandai temuan baru.
           </p>
         )}
       </section>

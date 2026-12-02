@@ -42,15 +42,17 @@ export function SipetrukSheet({ open, state, onClose, onEvent }: Props) {
     <Sheet open={open} onClose={onClose} title="Scan QR / Input ID Konstruksi SiPetruk">
       <div className="flex flex-col gap-4 pb-1">
         <div
-          className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl"
-          style={{ background: 'linear-gradient(135deg, #0F3D6E, #0D7377)' }}
+          className="relative flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[3px] border-2 border-[#1C1917] bg-[#F5F1E6]"
           role="img"
-          aria-label="Bingkai pemindai QR"
+          aria-label="Bingkai pemindai stiker QR BAST"
         >
-          {(['top-3 left-3 border-t-[3px] border-l-[3px] rounded-tl-xl', 'top-3 right-3 border-t-[3px] border-r-[3px] rounded-tr-xl', 'bottom-3 left-3 border-b-[3px] border-l-[3px] rounded-bl-xl', 'bottom-3 right-3 border-b-[3px] border-r-[3px] rounded-br-xl'] as const).map((c) => (
-            <span key={c} aria-hidden className={`absolute h-8 w-8 border-white ${c}`} />
+          {(['top-3 left-3 border-t-[3px] border-l-[3px]', 'top-3 right-3 border-t-[3px] border-r-[3px]', 'bottom-3 left-3 border-b-[3px] border-l-[3px]', 'bottom-3 right-3 border-b-[3px] border-r-[3px]'] as const).map((c) => (
+            <span key={c} aria-hidden className={`absolute h-7 w-7 border-[#1C1917] ${c}`} />
           ))}
-          <ScanLine size={44} className="text-white/90" aria-hidden />
+          <ScanLine size={40} className="text-[#14284B]" aria-hidden />
+          <span className="masking-tape px-2.5 py-0.5 font-mono text-[10.5px] font-extrabold">
+            ARAHKAN KE STIKER QR PLAT RUMAH SUBSIDI
+          </span>
         </div>
         <p className="text-[13px] leading-snug text-ink-secondary">
           Pemindaian kamera belum aktif pada versi prototipe ini. Ketik ID Konstruksi SiPetruk dari BAST, atau pilih unit di bawah.

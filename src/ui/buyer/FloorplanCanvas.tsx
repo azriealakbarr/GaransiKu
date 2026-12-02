@@ -1,13 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { Check, MapPin, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Check, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { DefectTicket, FloorplanPin } from '../../core/types'
 import { FLOORPLAN_ROOMS, clampPct, findRoomByLabel, roomCenter, roundPct } from './floorplan'
-import { SEVERITY_LABEL, SEVERITY_SHORT, SEVERITY_STYLE, STATUS_LABEL } from './format'
+import { SEVERITY_LABEL, SEVERITY_SHORT, STATUS_LABEL } from './format'
 
 interface Props {
   tickets: readonly DefectTicket[]
-  /** `view` shows tappable ticket pins. `pick` lets the user drop one new pin. */
+  /** `view` shows tappable masking-tape markers. `pick` lets the user stick a new masking-tape tag. */
   mode?: 'view' | 'pick'
   draftPin?: FloorplanPin | null
   /** Room label to tint, for example the room chosen in the report flow. */
@@ -21,7 +21,7 @@ const MAX_ZOOM = 3
 const ZOOM_STEP = 0.5
 const DRAG_THRESHOLD_PX = 5
 
-const WALL = '#1E293B'
+const WALL = '#1C1917'
 
 function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefined }) {
   return (
@@ -29,14 +29,14 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
       viewBox="0 0 100 100"
       className="absolute inset-0 h-full w-full"
       role="img"
-      aria-label="Denah Rumah Subsidi Tipe 36/60: Kamar Depan, Ruang Utama, Kamar Belakang, Dapur/Belakang, dan Kamar Mandi"
+      aria-label="Gambar Kerja Denah Rumah Subsidi Tipe 36/60: Kamar Depan, Ruang Utama, Kamar Belakang, Dapur/Belakang, dan Kamar Mandi"
     >
       <defs>
         <pattern id="plan-grid" width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M5 0H0V5" fill="none" stroke="#E2E8F0" strokeWidth="0.15" />
+          <path d="M5 0H0V5" fill="none" stroke="rgba(20, 40, 75, 0.10)" strokeWidth="0.18" />
         </pattern>
       </defs>
-      <rect width="100" height="100" fill="#FFFFFF" />
+      <rect width="100" height="100" fill="#FBF9F3" />
       <rect width="100" height="100" fill="url(#plan-grid)" />
 
       {FLOORPLAN_ROOMS.map((r) => (
@@ -46,77 +46,81 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
           y={r.y}
           width={r.w}
           height={r.h}
-          fill={highlightRoom === r.label ? 'rgba(13, 148, 136, 0.16)' : '#F8FAFC'}
-          style={{ transition: 'fill 240ms ease' }}
+          fill={highlightRoom === r.label ? 'rgba(242, 223, 170, 0.52)' : '#FDFCF8'}
+          style={{ transition: 'fill 200ms ease' }}
         />
       ))}
 
-      {/* Furniture and fixtures */}
-      <g fill="#FFFFFF" stroke="#94A3B8" strokeWidth="0.4">
-        {/* Kamar Depan bed */}
-        <rect x="8" y="26" width="16" height="20" rx="1" />
-        <rect x="9.5" y="27.5" width="5.5" height="4" rx="1" />
-        <rect x="17" y="27.5" width="5.5" height="4" rx="1" />
-        {/* Kamar Belakang bed */}
-        <rect x="8" y="70" width="16" height="20" rx="1" />
-        <rect x="9.5" y="71.5" width="5.5" height="4" rx="1" />
-        <rect x="17" y="71.5" width="5.5" height="4" rx="1" />
-        {/* Ruang Utama sofa and table */}
-        <rect x="60" y="38" width="30" height="8" rx="2" />
-        <rect x="68" y="28" width="14" height="6" rx="1" />
-        {/* Dapur counter, sink, stove */}
-        <rect x="40" y="85" width="30" height="7" rx="0.6" />
-        <rect x="50" y="86.4" width="7" height="4.2" rx="0.8" />
+      {/* Architectural Fixtures */}
+      <g fill="#FFFFFF" stroke="#78716C" strokeWidth="0.4">
+        <rect x="8" y="26" width="16" height="20" rx="0.6" />
+        <rect x="9.5" y="27.5" width="5.5" height="4" rx="0.5" />
+        <rect x="17" y="27.5" width="5.5" height="4" rx="0.5" />
+        <rect x="8" y="70" width="16" height="20" rx="0.6" />
+        <rect x="9.5" y="71.5" width="5.5" height="4" rx="0.5" />
+        <rect x="17" y="71.5" width="5.5" height="4" rx="0.5" />
+        <rect x="60" y="38" width="30" height="8" rx="1" />
+        <rect x="68" y="28" width="14" height="6" rx="0.6" />
+        <rect x="40" y="85" width="30" height="7" rx="0.4" />
+        <rect x="50" y="86.4" width="7" height="4.2" rx="0.4" />
         <circle cx="63" cy="88" r="1.5" />
         <circle cx="67" cy="88" r="1.5" />
-        {/* Kamar Mandi toilet, shower, basin */}
-        <rect x="87" y="54" width="6" height="3" rx="0.6" />
+        <rect x="87" y="54" width="6" height="3" rx="0.4" />
         <ellipse cx="90" cy="60" rx="2.6" ry="3.4" />
-        <rect x="75" y="78" width="19" height="13" rx="0.8" strokeDasharray="1.2 0.8" />
+        <rect x="75" y="78" width="19" height="13" rx="0.4" strokeDasharray="1.2 0.8" />
         <circle cx="78.5" cy="66" r="1.8" />
       </g>
 
-      {/* Windows */}
-      <g stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="butt">
+      {/* Window Technical Symbols */}
+      <g stroke="#1D4ED8" strokeWidth="1.6" strokeLinecap="butt">
         <path d="M14 6H28M42 6H52M4 62V80M14 94H28M46 94H62M96 18V36M96 66V72" />
       </g>
 
-      {/* Walls with door openings */}
+      {/* Structural Walls */}
       <g fill="none" stroke={WALL} strokeLinecap="square" strokeLinejoin="miter">
-        <path d="M4 6H58M70 6H96V94H4V6" strokeWidth="1.4" />
-        <path d="M38 6V36M38 46V62M38 72V94M4 50H46M64 50H96M72 50V62M72 72V94" strokeWidth="0.9" />
+        <path d="M4 6H58M70 6H96V94H4V6" strokeWidth="1.5" />
+        <path d="M38 6V36M38 46V62M38 72V94M4 50H46M64 50H96M72 50V62M72 72V94" strokeWidth="0.95" />
       </g>
 
-      {/* Door leaves and swing arcs */}
-      <g fill="none" stroke="#64748B" strokeWidth="0.35">
+      {/* Door Swing Arcs */}
+      <g fill="none" stroke="#57534E" strokeWidth="0.38" strokeDasharray="1 0.6">
         <path d="M70 6V18M58 6A12 12 0 0 0 70 18" />
         <path d="M38 46H28M38 36A10 10 0 0 0 28 46" />
         <path d="M38 72H28M38 62A10 10 0 0 0 28 72" />
         <path d="M72 72H62M72 62A10 10 0 0 0 62 72" />
       </g>
 
-      {/* Labels */}
-      <g fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', sans-serif" fontWeight="600" fill="#334155" textAnchor="middle">
-        <text x="21" y="14" fontSize="3">Kamar Depan</text>
-        <text x="82" y="16" fontSize="3">Ruang Utama</text>
-        <text x="21" y="58" fontSize="3">Kamar Belakang</text>
-        <text x="51" y="61" fontSize="3">Dapur/Belakang</text>
-        <text x="84" y="57" fontSize="2.6">Kamar Mandi</text>
-        <text x="50" y="3.4" fontSize="2.2" fill="#475569" letterSpacing="0.3">SISI DEPAN (TERAS)</text>
+      {/* Architectural Room Stamps */}
+      <g fontFamily="'JetBrains Mono', 'Consolas', monospace" fontWeight="700" fill="#1C1917" textAnchor="middle">
+        <text x="21" y="14" fontSize="2.8">R. TIDUR 1</text>
+        <text x="80" y="16" fontSize="2.8">R. UTAMA</text>
+        <text x="21" y="58" fontSize="2.8">R. TIDUR 2</text>
+        <text x="53" y="61" fontSize="2.7">DAPUR</text>
+        <text x="84" y="57" fontSize="2.5">KM/WC</text>
+        <text x="50" y="3.5" fontSize="2.1" fill="#44403C" letterSpacing="0.3">TAMPAK DEPAN • SKALA TIPE 36/60</text>
       </g>
     </svg>
   )
 }
 
-function PinGlyph({ ticket }: { ticket: DefectTicket }) {
-  if (ticket.status === 'RESOLVED') return <Check size={16} strokeWidth={3.2} aria-hidden />
-  return <span className="text-[11px] leading-none font-extrabold">{SEVERITY_SHORT[ticket.severity]}</span>
-}
-
-function pinColors(ticket: DefectTicket): { bg: string; fg: string } {
-  if (ticket.status === 'RESOLVED') return { bg: '#34C759', fg: '#0F172A' }
-  const solid = SEVERITY_STYLE[ticket.severity].solid
-  return { bg: solid, fg: ticket.severity === 'MAJOR' ? '#0F172A' : '#FFFFFF' }
+/** Marker ink color written onto the masking-tape strip. */
+function tapeStyleFor(ticket: DefectTicket, index: number): {
+  ink: string
+  border: string
+  tiltDeg: number
+} {
+  const tilts = [-3.5, 2.5, -2, 3, -1.5]
+  const tiltDeg = tilts[index % tilts.length]
+  if (ticket.status === 'RESOLVED') {
+    return { ink: '#166534', border: '#15803D', tiltDeg }
+  }
+  if (ticket.severity === 'CRITICAL') {
+    return { ink: '#991B1B', border: '#B91C1C', tiltDeg }
+  }
+  if (ticket.severity === 'MAJOR') {
+    return { ink: '#9A3412', border: '#C2410C', tiltDeg }
+  }
+  return { ink: '#1E40AF', border: '#1D4ED8', tiltDeg }
 }
 
 export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoom, onSelectTicket, onPick }: Props) {
@@ -212,7 +216,7 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
         role={mode === 'pick' ? 'group' : undefined}
         aria-label={
           mode === 'pick'
-            ? 'Denah untuk menandai lokasi cacat. Ketuk denah, atau gunakan tombol panah untuk memindahkan pin.'
+            ? 'Denah cek fisik untuk menempel lakban lokasi cacat. Ketuk denah, atau gunakan tombol panah.'
             : undefined
         }
         tabIndex={mode === 'pick' ? 0 : undefined}
@@ -222,10 +226,10 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white select-none ${
+        className={`relative aspect-square w-full overflow-hidden rounded-[3px] border-[1.5px] border-[#1C1917] bg-[#FBF9F3] select-none ${
           mode === 'pick' ? 'cursor-crosshair' : zoom > 1 ? (panning ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
-        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y', boxShadow: 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)' }}
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
       >
         <div
           ref={planRef}
@@ -233,45 +237,56 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
           style={{
             transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
             transformOrigin: 'center center',
-            transition: panning ? 'none' : 'transform 360ms var(--ease-ios)',
+            transition: panning ? 'none' : 'transform 300ms var(--ease-ios)',
           }}
         >
           <PlanDrawing highlightRoom={highlightRoom} />
 
+          {/* Paper Masking-Tape Defect Markers */}
           {tickets.map((t, i) => {
-            const colors = pinColors(t)
+            const tape = tapeStyleFor(t, i)
             const halo = t.severity === 'CRITICAL' && t.status !== 'RESOLVED'
-            const label = `Pin ${t.id}, ${t.title}, ${SEVERITY_LABEL[t.severity]}, ${STATUS_LABEL[t.status]}`
+            const label = `Lakban ${t.id}, ${t.title}, ${SEVERITY_LABEL[t.severity]}, ${STATUS_LABEL[t.status]}`
             const common = {
               left: `${clampPct(t.pin.xPct)}%`,
               top: `${clampPct(t.pin.yPct)}%`,
               transform: `translate(-50%, -50%) scale(${counterScale})`,
-              transition: 'transform 360ms var(--ease-ios)',
+              transition: 'transform 300ms var(--ease-ios)',
               opacity: mode === 'pick' ? 0.55 : 1,
             }
             const body = (
               <span
-                className="buyer-pin-drop relative flex h-[30px] w-[30px] items-center justify-center rounded-full"
+                className="buyer-pin-drop relative inline-flex items-center justify-center"
                 style={{
-                  background: colors.bg,
-                  color: colors.fg,
-                  border: '2.5px solid #FFFFFF',
-                  boxShadow: '0 4px 10px rgba(15, 23, 42, 0.38), 0 1px 2px rgba(15, 23, 42, 0.25)',
-                  animationDelay: `${Math.min(i, 8) * 70}ms`,
+                  transform: `rotate(${tape.tiltDeg}deg)`,
+                  animationDelay: `${Math.min(i, 8) * 55}ms`,
                 }}
               >
                 {halo && (
                   <span
                     aria-hidden
-                    className="buyer-pin-halo absolute -inset-[2.5px] rounded-full"
-                    style={{ background: colors.bg }}
+                    className="buyer-pin-halo absolute -inset-1.5 rounded-[2px] border-2 border-[#B91C1C]"
                   />
                 )}
-                <span className="relative flex items-center justify-center">
-                  <PinGlyph ticket={t} />
+                <span
+                  className="masking-tape relative flex min-h-[26px] min-w-[38px] items-center justify-center gap-0.5 px-1.5 py-0.5 font-mono text-[11px] leading-none font-extrabold"
+                  style={{
+                    color: tape.ink,
+                    boxShadow: `inset 0 0 0 1.5px ${tape.border}, 1px 2px 4px rgba(28,25,23,0.32)`,
+                  }}
+                >
+                  {t.status === 'RESOLVED' ? (
+                    <>
+                      <Check size={12} strokeWidth={3.2} aria-hidden />
+                      <span>OK</span>
+                    </>
+                  ) : (
+                    <span>{SEVERITY_SHORT[t.severity]}</span>
+                  )}
                 </span>
               </span>
             )
+
             return interactivePins ? (
               <button
                 key={t.id}
@@ -281,49 +296,55 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
                   e.stopPropagation()
                   onSelectTicket?.(t)
                 }}
-                className="absolute flex h-11 w-11 items-center justify-center rounded-full"
+                className="absolute flex h-11 w-11 items-center justify-center"
                 style={common}
               >
                 {body}
               </button>
             ) : (
-              <span key={t.id} aria-hidden className="pointer-events-none absolute flex h-11 w-11 items-center justify-center" style={common}>
+              <span
+                key={t.id}
+                aria-hidden
+                className="pointer-events-none absolute flex h-11 w-11 items-center justify-center"
+                style={common}
+              >
                 {body}
               </span>
             )
           })}
 
+          {/* New Masking Tape Strip Being Placed */}
           {mode === 'pick' && draftPin && (
             <span
               aria-hidden
-              className="pointer-events-none absolute flex h-11 w-11 items-center justify-center"
+              className="pointer-events-none absolute flex h-11 w-12 items-center justify-center"
               style={{
                 left: `${clampPct(draftPin.xPct)}%`,
                 top: `${clampPct(draftPin.yPct)}%`,
                 transform: `translate(-50%, -50%) scale(${counterScale})`,
-                transition: 'left 220ms var(--ease-ios), top 220ms var(--ease-ios), transform 360ms var(--ease-ios)',
+                transition: 'left 180ms var(--ease-ios), top 180ms var(--ease-ios)',
               }}
             >
               <span
                 key="draft-pin"
-                className="buyer-pin-drop flex h-[30px] w-[30px] items-center justify-center rounded-full text-white"
+                className="buyer-pin-drop masking-tape flex min-h-[26px] items-center justify-center px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#991B1B]"
                 style={{
-                  background: 'linear-gradient(135deg, #5856D6, #0D9488)',
-                  border: '2.5px solid #FFFFFF',
-                  boxShadow: '0 4px 10px rgba(15, 23, 42, 0.38)',
+                  transform: 'rotate(-3deg)',
+                  boxShadow: 'inset 0 0 0 1.5px #B91C1C, 1px 3px 6px rgba(28,25,23,0.35)',
                 }}
               >
-                <MapPin size={16} aria-hidden />
+                TITIK X
               </span>
             </span>
           )}
         </div>
       </div>
 
+      {/* Drafting Scale Zoom Controls */}
       <div
         role="group"
-        aria-label="Kontrol zoom denah"
-        className="glass-ultra-thin absolute right-2 bottom-2 flex flex-col overflow-hidden rounded-full shadow-[0_6px_16px_-4px_rgba(15,23,42,0.25)]"
+        aria-label="Kontrol skala gambar denah"
+        className="absolute right-2 bottom-2 flex flex-col overflow-hidden rounded-[3px] border-[1.5px] border-[#1C1917] bg-[#FCFBF8] shadow-[2px_2px_0_rgba(28,25,23,0.25)]"
       >
         <button
           type="button"
@@ -332,16 +353,16 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
           aria-label="Perbesar denah"
           className="pressable flex h-11 w-11 items-center justify-center text-ink-primary disabled:opacity-40"
         >
-          <ZoomIn size={20} aria-hidden />
+          <ZoomIn size={19} aria-hidden />
         </button>
         <button
           type="button"
           onClick={() => applyZoom(zoom - ZOOM_STEP)}
           disabled={zoom <= MIN_ZOOM}
           aria-label="Perkecil denah"
-          className="pressable flex h-11 w-11 items-center justify-center border-t border-slate-900/10 text-ink-primary disabled:opacity-40"
+          className="pressable flex h-11 w-11 items-center justify-center border-t border-[#1C1917]/25 text-ink-primary disabled:opacity-40"
         >
-          <ZoomOut size={20} aria-hidden />
+          <ZoomOut size={19} aria-hidden />
         </button>
         <button
           type="button"
@@ -350,17 +371,18 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
             setOffset({ x: 0, y: 0 })
           }}
           disabled={zoom === 1 && offset.x === 0 && offset.y === 0}
-          aria-label="Setel ulang zoom denah"
-          className="pressable flex h-11 w-11 items-center justify-center border-t border-slate-900/10 text-ink-primary disabled:opacity-40"
+          aria-label="Setel ulang skala denah"
+          className="pressable flex h-11 w-11 items-center justify-center border-t border-[#1C1917]/25 text-ink-primary disabled:opacity-40"
         >
-          <Maximize2 size={18} aria-hidden />
+          <Maximize2 size={17} aria-hidden />
         </button>
       </div>
+
       <div
-        className="glass-ultra-thin pointer-events-none absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[12px] font-semibold text-ink-primary tabular-nums"
+        className="pointer-events-none absolute bottom-2 left-2 rounded-[2px] border border-[#1C1917] bg-[#FCFBF8] px-2 py-0.5 font-mono text-[11px] font-bold text-ink-primary tabular-nums"
         aria-live="polite"
       >
-        {`Zoom ${Math.round(zoom * 100)}%`}
+        {`SKALA ${Math.round(zoom * 100)}%`}
       </div>
     </div>
   )

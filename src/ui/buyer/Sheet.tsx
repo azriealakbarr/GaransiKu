@@ -6,7 +6,6 @@ interface Props {
   open: boolean
   onClose: () => void
   title: string
-  /** `sheet` slides up from the bottom with a drag handle. `modal` is a centered dialog. */
   variant?: 'sheet' | 'modal'
   children: ReactNode
 }
@@ -14,12 +13,12 @@ interface Props {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-const EXIT_MS = 280
+const EXIT_MS = 240
 const DISMISS_DISTANCE = 110
 
 /**
- * Accessible dialog primitive: Escape closes, focus is trapped and restored,
- * background scroll is locked, and the sheet can be dragged down by its handle.
+ * Accessible paper slip dialog primitive: Escape closes, focus is trapped and restored,
+ * and sheets can be dragged down by their top masking-tape strip.
  */
 export function Sheet({ open, onClose, title, variant = 'sheet', children }: Props) {
   const [mounted, setMounted] = useState(open)
@@ -44,7 +43,6 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
     return () => clearTimeout(timer)
   }, [open])
 
-  // Move focus into the dialog on open, and back to the trigger on close.
   useEffect(() => {
     if (!mounted || !open) return
     const frame = requestAnimationFrame(() => {
@@ -69,32 +67,28 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
     }
   }, [mounted])
 
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (e.key !== 'Tab') return
-      const panel = panelRef.current
-      if (!panel) return
-      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null)
-      if (items.length === 0) {
-        e.preventDefault()
-        panel.focus()
-        return
-      }
-      const first = items[0]
-      const last = items[items.length - 1]
-      const active = document.activeElement
-      if (e.shiftKey && (active === first || active === panel)) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    },
-    [],
-  )
+  const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab') return
+    const panel = panelRef.current
+    if (!panel) return
+    const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null)
+    if (items.length === 0) {
+      e.preventDefault()
+      panel.focus()
+      return
+    }
+    const first = items[0]
+    const last = items[items.length - 1]
+    const active = document.activeElement
+    if (e.shiftKey && (active === first || active === panel)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }, [])
 
-  // Escape closes from anywhere, including when focus is on the backdrop.
   useEffect(() => {
     if (!open) return
     const handler = (e: KeyboardEvent) => {
@@ -129,7 +123,7 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
 
   const panelTransform = isSheet
     ? `translateY(${visible ? dragY : 100}${visible ? 'px' : '%'})`
-    : `scale(${visible ? 1 : 0.94})`
+    : `scale(${visible ? 1 : 0.96})`
 
   return (
     <div className="buyer-root fixed inset-0 z-[60] flex justify-center" onKeyDown={onKeyDown}>
@@ -138,13 +132,13 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
         onClick={onClose}
         className="absolute inset-0"
         style={{
-          background: 'rgba(15, 23, 42, 0.42)',
+          background: 'rgba(28, 25, 23, 0.52)',
           opacity: visible ? Math.max(0.2, 1 - dragY / 400) : 0,
-          transition: dragging ? 'none' : 'opacity 280ms ease',
+          transition: dragging ? 'none' : 'opacity 220ms ease',
         }}
       />
       <div
-        className={`relative flex w-full max-w-[430px] ${isSheet ? 'items-end' : 'items-center px-4'}`}
+        className={`relative flex w-full max-w-[460px] ${isSheet ? 'items-end' : 'items-center px-4'}`}
         style={{ pointerEvents: 'none' }}
       >
         <div
@@ -153,44 +147,45 @@ export function Sheet({ open, onClose, title, variant = 'sheet', children }: Pro
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className={`glass-regular pointer-events-auto flex w-full flex-col outline-none ${
-            isSheet ? 'max-h-[88dvh] rounded-t-[28px]' : 'max-h-[86dvh] rounded-[24px]'
+          className={`pointer-events-auto flex w-full flex-col border-2 border-[#1C1917] bg-[#FCFBF8] outline-none ${
+            isSheet
+              ? 'max-h-[88dvh] rounded-t-[6px] shadow-[0_-6px_20px_rgba(28,25,23,0.28)]'
+              : 'max-h-[86dvh] rounded-[4px] shadow-[6px_6px_0_#1C1917]'
           }`}
           style={{
             pointerEvents: 'auto',
             transform: panelTransform,
             opacity: isSheet ? 1 : visible ? 1 : 0,
-            transition: dragging ? 'none' : 'transform 440ms var(--ease-spring), opacity 220ms ease',
-            background: 'rgba(255, 255, 255, 0.94)',
+            transition: dragging ? 'none' : 'transform 320ms var(--ease-spring), opacity 180ms ease',
           }}
         >
           {isSheet && (
             <div
-              className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+              className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center bg-[#EFECE4] active:cursor-grabbing"
               onPointerDown={onHandleDown}
               onPointerMove={onHandleMove}
               onPointerUp={onHandleUp}
               onPointerCancel={onHandleUp}
               aria-hidden
             >
-              <span className="h-[5px] w-10 rounded-full bg-slate-400/70" />
+              <span className="masking-tape h-2.5 w-14" />
             </div>
           )}
-          <div className={`flex items-center justify-between gap-3 px-5 ${isSheet ? 'pb-2' : 'pt-4 pb-2'}`}>
-            <h2 id={titleId} className="text-[19px] leading-tight font-bold tracking-[-0.02em] text-ink-primary">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-[#1C1917] bg-[#EFECE4] px-4 py-2.5">
+            <h2 id={titleId} className="text-[17px] leading-tight font-extrabold text-ink-primary">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup"
-              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-ink-primary"
+              aria-label="Tutup lembar"
+              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[3px] border border-[#1C1917] bg-white text-ink-primary"
             >
-              <X size={20} aria-hidden />
+              <X size={19} aria-hidden />
             </button>
           </div>
           <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3.5"
             style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
           >
             {children}

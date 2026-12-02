@@ -1,6 +1,4 @@
-import { useEffect, useRef } from 'react'
 import { QrCode, WifiOff } from 'lucide-react'
-import { useReducedMotion } from './badges'
 
 interface Props {
   title: string
@@ -10,94 +8,53 @@ interface Props {
   onOpenScan: () => void
 }
 
-/** Scroll distance (px) over which the large title collapses into the bar. */
-const COLLAPSE_PX = 56
-
 /**
- * SwiftUI-style navigation header. The 32px large title scrolls with the page and shrinks
- * while a sticky `.glass-ultra-thin` bar fades in with the 17px inline title.
- * Scroll progress is written to CSS variables so scrolling never re-renders React.
+ * Yellow Carbon-Copy Printed Form Header ("LEMBAR 3: KUNING - PEGANGAN PEMBELI").
  */
 export function BuyerHeader({ title, subtitle, offlineQueueCount, isOffline, onOpenScan }: Props) {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const reducedMotion = useReducedMotion()
-
-  useEffect(() => {
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const p = Math.min(1, Math.max(0, window.scrollY / COLLAPSE_PX))
-      rootRef.current?.style.setProperty('--collapse', p.toFixed(3))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [])
-
   const showStatus = isOffline || offlineQueueCount > 0
 
   return (
-    <div ref={rootRef} className="contents">
-      <div className="sticky top-0 z-30">
-        <div
-          aria-hidden
-          className="glass-ultra-thin absolute inset-0 border-x-0 border-t-0"
-          style={{ opacity: 'var(--collapse, 0)', borderBottom: '1px solid rgba(15, 23, 42, 0.08)' }}
-        />
-        <div className="relative flex h-[52px] items-center justify-between px-4" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <span aria-hidden className="w-11" />
-          <p
-            aria-hidden
-            className="absolute inset-x-16 text-center text-[17px] font-semibold tracking-[-0.01em] text-ink-primary"
-            style={{ opacity: 'var(--collapse, 0)' }}
-          >
-            {title}
-          </p>
-          <button
-            type="button"
-            onClick={onOpenScan}
-            aria-label="Buka Scan QR atau Input ID Konstruksi SiPetruk"
-            className="glass-ultra-thin pressable relative flex h-11 w-11 items-center justify-center rounded-full text-ink-primary shadow-[0_4px_12px_-2px_rgba(15,23,42,0.18)]"
-          >
-            <QrCode size={22} aria-hidden />
-          </button>
-        </div>
-        {showStatus && (
-          <div className="relative flex justify-center pb-2">
-            <span
-              role="status"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold tabular-nums"
-              style={{ background: 'rgba(15, 23, 42, 0.92)', color: '#FDE68A' }}
-            >
-              <WifiOff size={14} aria-hidden />
-              {isOffline
-                ? `Offline \u2022 ${offlineQueueCount} laporan antre di perangkat`
-                : `${offlineQueueCount} laporan antre menunggu sinkron`}
-            </span>
-          </div>
-        )}
+    <div className="border-b-2 border-[#78350F] bg-[#FDE68A]">
+      <div className="flex items-center justify-between gap-2 border-b border-[#78350F]/30 px-4 py-1.5">
+        <span className="font-mono text-[10px] font-extrabold tracking-widest text-[#78350F] uppercase">
+          TEMBUSAN LEMBAR 3 (KUNING) • ARSIP PEMBELI MBR
+        </span>
+        <span className="font-mono text-[10px] font-bold text-[#78350F]">SERI FLPP-2026</span>
       </div>
 
-      <div className="px-4 pt-1 pb-3">
-        <h1
-          className="origin-left text-[32px] leading-[1.1] font-bold tracking-[-0.025em] text-ink-primary"
-          style={{
-            opacity: 'calc(1 - var(--collapse, 0) * 1.1)',
-            transform: reducedMotion ? 'none' : 'scale(calc(1 - var(--collapse, 0) * 0.47))',
-          }}
+      <div className="flex items-start justify-between gap-3 px-4 py-3">
+        <div>
+          <h1 className="text-[24px] leading-tight font-extrabold tracking-tight text-[#1C1917]">
+            {title}
+          </h1>
+          <p className="mt-0.5 text-[13px] font-medium text-[#44403C]">{subtitle}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenScan}
+          aria-label="Buka Scan QR atau Input ID Konstruksi SiPetruk"
+          className="pressable flex h-11 shrink-0 items-center gap-1.5 rounded-[3px] border-2 border-[#1C1917] bg-[#FCFBF8] px-2.5 font-mono text-[11px] font-extrabold text-[#1C1917] shadow-[2px_2px_0_#1C1917]"
         >
-          {title}
-        </h1>
-        <p className="mt-1 text-[14px] text-ink-secondary" style={{ opacity: 'calc(1 - var(--collapse, 0) * 1.6)' }}>
-          {subtitle}
-        </p>
+          <QrCode size={18} aria-hidden />
+          <span>CARI ID</span>
+        </button>
       </div>
+
+      {showStatus && (
+        <div className="border-t border-dashed border-[#78350F]/50 bg-[#FEF3C7] px-4 py-2">
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-extrabold text-[#9A3412] tabular-nums"
+          >
+            <WifiOff size={14} aria-hidden />
+            {isOffline
+              ? `MODE OFFLINE • ${offlineQueueCount} BERKAS ANTRE DI PERANGKAT`
+              : `${offlineQueueCount} BERKAS MENUNGGU SINKRONISASI`}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

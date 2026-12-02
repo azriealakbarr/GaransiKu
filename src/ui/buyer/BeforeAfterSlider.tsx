@@ -3,15 +3,12 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 import { ChevronsLeftRight } from 'lucide-react'
 
 interface Props {
-  /** Image shown on the left of the divider. */
   leftSrc: string
-  /** Image shown on the right of the divider. */
   rightSrc: string
   leftLabel: string
   rightLabel: string
   leftTime: string
   rightTime: string
-  /** Accessible name for the slider handle. */
   ariaLabel: string
   leftAlt: string
   rightAlt: string
@@ -19,8 +16,21 @@ interface Props {
 
 const KEY_STEP = 5
 
-/** Draggable split comparison. Works with mouse, touch, pen, and keyboard arrows. */
-export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, leftTime, rightTime, ariaLabel, leftAlt, rightAlt }: Props) {
+/**
+ * Taped site-inspection photo comparison: printed frame with masking-tape corner labels
+ * and a mechanical ruler handle. Works with mouse, touch, pen, and keyboard arrows.
+ */
+export function BeforeAfterSlider({
+  leftSrc,
+  rightSrc,
+  leftLabel,
+  rightLabel,
+  leftTime,
+  rightTime,
+  ariaLabel,
+  leftAlt,
+  rightAlt,
+}: Props) {
   const [pos, setPos] = useState(50)
   const [dragging, setDragging] = useState(false)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -67,10 +77,17 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
-      className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-xl bg-slate-200 select-none"
-      style={{ touchAction: 'pan-y', boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}
+      className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-[3px] border-2 border-[#1C1917] bg-[#E7E5E4] select-none"
+      style={{ touchAction: 'pan-y', boxShadow: '3px 3px 0 rgba(28, 25, 23, 0.2)' }}
     >
-      <img src={rightSrc} alt={rightAlt} width={640} height={480} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+      <img
+        src={rightSrc}
+        alt={rightAlt}
+        width={640}
+        height={480}
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
       <img
         src={leftSrc}
         alt={leftAlt}
@@ -81,9 +98,10 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
       />
 
+      {/* Ruled Divider Line */}
       <div
-        className="pointer-events-none absolute inset-y-0 w-0.5 bg-white"
-        style={{ left: `${pos}%`, transform: 'translateX(-50%)', boxShadow: '0 0 0 1px rgba(15,23,42,0.25), 0 0 12px rgba(0,0,0,0.3)' }}
+        className="pointer-events-none absolute inset-y-0 w-[2.5px] bg-[#1C1917]"
+        style={{ left: `${pos}%`, transform: 'translateX(-50%)', boxShadow: '0 0 0 1px #FFFFFF' }}
       />
       <div
         role="slider"
@@ -95,24 +113,32 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
         aria-valuenow={rounded}
         aria-valuetext={`${rounded}% menampilkan ${leftLabel}, ${100 - rounded}% menampilkan ${rightLabel}`}
         onKeyDown={onKeyDown}
-        className="absolute top-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-primary"
+        className="absolute top-1/2 flex h-11 w-11 items-center justify-center rounded-[3px] border-2 border-[#1C1917] bg-[#F2DFAA] text-[#1C1917]"
         style={{
           left: `${pos}%`,
-          transform: `translate(-50%, -50%) scale(${dragging ? 1.12 : 1})`,
-          transition: 'transform 220ms var(--ease-spring)',
-          boxShadow: '0 4px 14px rgba(15,23,42,0.4), 0 0 0 1px rgba(15,23,42,0.1)',
+          transform: `translate(-50%, -50%) scale(${dragging ? 1.08 : 1})`,
+          transition: 'transform 160ms ease',
+          boxShadow: '2px 2px 0 #1C1917',
         }}
       >
-        <ChevronsLeftRight size={22} aria-hidden />
+        <ChevronsLeftRight size={20} strokeWidth={2.4} aria-hidden />
       </div>
 
-      <span className="glass-ultra-thin pointer-events-none absolute top-2 left-2 flex max-w-[46%] flex-col rounded-2xl px-2.5 py-1 text-ink-primary">
-        <span className="text-[12px] leading-tight font-bold">{leftLabel}</span>
-        <span className="font-mono text-[11px] leading-tight font-semibold tabular-nums">{leftTime}</span>
+      {/* Masking-Tape Corner Photo Labels */}
+      <span
+        className="masking-tape pointer-events-none absolute top-2 left-2 flex max-w-[46%] flex-col px-2.5 py-1 text-[#1C1917]"
+        style={{ transform: 'rotate(-1.2deg)' }}
+      >
+        <span className="font-mono text-[11px] leading-tight font-extrabold uppercase">{leftLabel}</span>
+        <span className="font-mono text-[10px] leading-tight font-bold tabular-nums">{leftTime}</span>
       </span>
-      <span className="glass-ultra-thin pointer-events-none absolute top-2 right-2 flex max-w-[46%] flex-col items-end rounded-2xl px-2.5 py-1 text-ink-primary">
-        <span className="text-[12px] leading-tight font-bold">{rightLabel}</span>
-        <span className="font-mono text-[11px] leading-tight font-semibold tabular-nums">{rightTime}</span>
+
+      <span
+        className="masking-tape pointer-events-none absolute top-2 right-2 flex max-w-[46%] flex-col items-end px-2.5 py-1 text-[#1C1917]"
+        style={{ transform: 'rotate(1.2deg)' }}
+      >
+        <span className="font-mono text-[11px] leading-tight font-extrabold uppercase">{rightLabel}</span>
+        <span className="font-mono text-[10px] leading-tight font-bold tabular-nums">{rightTime}</span>
       </span>
     </div>
   )

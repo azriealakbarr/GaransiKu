@@ -1,21 +1,18 @@
 import { useState } from 'react'
 import {
-  Building2,
   Calculator,
-  CheckCircle2,
   ChevronDown,
   Clock,
   CopyCheck,
   FastForward,
+  FileSpreadsheet,
   HardHat,
-  Home,
   Landmark,
-  Layers,
   Menu,
   Play,
   RotateCcw,
-  ShieldCheck,
   Smartphone,
+  Stamp,
   WifiOff,
   X,
 } from 'lucide-react'
@@ -46,7 +43,6 @@ interface ScenarioPreset {
   id: string
   label: string
   units: number
-  unitNote: string
   defectRatePct: number
   savedPerUnitRp: number
   earlyResolutionPct: number
@@ -57,7 +53,6 @@ const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
     id: 'pilot',
     label: '1. Pilot 1 Klaster (100 Unit)',
     units: 100,
-    unitNote: 'Target uji coba awal pada 1 klaster developer mitra BTN',
     defectRatePct: 22,
     savedPerUnitRp: 2_500_000,
     earlyResolutionPct: 70,
@@ -66,16 +61,14 @@ const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
     id: 'regional',
     label: '2. Ekspansi Kanwil (10.000 Unit)',
     units: 10_000,
-    unitNote: 'Cakupan portofolio aktif beberapa proyek KPR subsidi regional',
     defectRatePct: 20,
     savedPerUnitRp: 2_500_000,
     earlyResolutionPct: 65,
   },
   {
     id: 'national',
-    label: '3. Skala Realisasi FLPP 2025 (278.868 Unit)',
+    label: '3. Skala FLPP 2025 (278.868 Unit)',
     units: 278_868,
-    unitNote: 'Acuan volume realisasi FLPP nasional tahun 2025 (BP Tapera / Bisnis.com)',
     defectRatePct: 18,
     savedPerUnitRp: 2_200_000,
     earlyResolutionPct: 60,
@@ -87,80 +80,85 @@ const ECOSYSTEM_ROWS = [
     system: 'SiPetruk & SiKumbang',
     owner: 'Pemerintah / PKP',
     existingScope: 'Inspeksi kelaikan struktur dan gerbang katalog unit sebelum akad kredit.',
-    garansikuGap: 'Meneruskan ID Konstruksi SiPetruk menjadi Paspor Rumah aktif selama 90 sampai 180 hari setelah BAST.',
+    garansikuGap: 'Meneruskan ID Konstruksi SiPetruk menjadi berkas BAST & garansi aktif 90-180 hari pasca-akad.',
   },
   {
     system: 'Aku Huni & MBR Rating',
     owner: 'BP Tapera',
-    existingScope: 'Laporan mandiri status keterhunian berkala dan ulasan bintang untuk developer, bank, dan PSU.',
-    garansikuGap: 'Mengubah keluhan fisik menjadi tiket kerja tukang per titik denah dengan bukti foto sebelum dan sesudah.',
+    existingScope: 'Pelaporan mandiri keterhunian berkala dan ulasan bintang developer, bank, serta PSU.',
+    garansikuGap: 'Mencatat titik lakban cacat per ruangan di denah dengan bukti foto sebelum dan sesudah perbaikan.',
   },
   {
     system: 'BENAR-PKP',
     owner: 'Kementerian PKP',
     existingScope: 'Kanal pengaduan publik lintas lembaga berbasis nomor tiket.',
-    garansikuGap: 'Mengikat SLA perbaikan bertingkat (P1/P2/P3), konfirmasi dua arah penghuni, dan syarat verifikasi retensi BTN.',
+    garansikuGap: 'Mengikat SPK tukang berbatas waktu SLA, paraf tutup dua arah penghuni, dan syarat cair retensi BTN.',
   },
 ] as const
 
 const WORKFLOW_PHASES = [
   {
-    code: 'Fase 01',
-    title: 'Serah Terima BAST & Aktivasi Paspor Unit',
-    actor: 'Bank BTN + Developer + Pembeli',
+    tape: 'CEK 01',
+    title: 'Tanda Tangan BAST & Penerbitan Rangkap Tiga',
+    copyOwner: 'Putih (BTN) • Pink (Developer) • Kuning (Pembeli)',
     detail:
-      'Saat Berita Acara Serah Terima (BAST) ditandatangani, stiker QR unit mengaktifkan Paspor Rumah berjangkar ID Konstruksi SiPetruk dan memulai hitung mundur masa retensi pemeliharaan (90 hingga 180 hari sesuai PKS).',
+      'Begitu kunci diserahkan, ID Konstruksi SiPetruk mengaktifkan berkas BAST rangkap tiga dan memulai hitung mundur masa pemeliharaan 90 hingga 180 hari kalender sesuai PKS.',
   },
   {
-    code: 'Fase 02',
-    title: 'Tangkapan Bukti Lapangan & Antrean Offline',
-    actor: 'Pembeli Rumah Subsidi (PWA)',
+    tape: 'CEK 02',
+    title: 'Jalan Inspeksi, Tempel Lakban di Denah & Foto Offline',
+    copyOwner: 'Lembar Kuning Pembeli (PWA)',
     detail:
-      'Warga memotret cacat bangunan langsung dari browser HP tanpa perlu instal aplikasi berat dan menandai koordinat di denah Tipe 36/60. Bila sinyal klaster lemah, laporan tersimpan di IndexedDB dengan mengunci waktu foto diambil (capturedAt).',
+      'Seperti jalan cek fisik serah terima rumah, penghuni memotret temuan cacat dan menempel tanda lakban di denah Tipe 36/60. Bila klaster susah sinyal, IndexedDB mengunci jam potret asli (capturedAt).',
   },
   {
-    code: 'Fase 03',
-    title: 'Pemeriksaan Sidik Jari Visual 64-bit & Triase SLA',
-    actor: 'Mesin Verifikasi GaransiKu',
+    tape: 'CEK 03',
+    title: 'Pemeriksaan Sidik Jari 64-bit & Stempel SLA',
+    copyOwner: 'Mesin Verifikasi GaransiKu',
     detail:
-      'Setiap foto dipindai dengan difference-hash 64-bit (jarak Hamming) guna mendeteksi foto daur ulang antar-unit (>=85% kemiripan). Sistem memetakan SLA tegas: Kritis P1 (3 hari), Mayor P2 (7 hari), dan Minor P3 (14 hari).',
+      'Foto diperiksa dengan 64-bit difference-hash (jarak Hamming) agar bebas foto daur ulang antar-unit (>=85% mirip diberi stempel peringatan). SLA dikunci: P1 (3 hari), P2 (7 hari), P3 (14 hari).',
   },
   {
-    code: 'Fase 04',
-    title: 'Eksekusi Tukang & Penutupan Dua Arah',
-    actor: 'Developer Mitra -> Konfirmasi Pembeli',
+    tape: 'CEK 04',
+    title: 'SPK Tukang & Paraf Penutupan Dua Arah',
+    copyOwner: 'Lembar Pink Developer -> Konfirmasi Kuning Pembeli',
     detail:
-      'Developer menugaskan teknisi dan mengunggah foto sesudah perbaikan. Developer tidak bisa menutup tiket secara sepihak: status baru berpindah ke Selesai setelah pembeli memeriksa slider perbandingan dan menekan Terima & Tutup.',
+      'Pengembang menugaskan tukang pada Lembar Merah Muda dan menempel foto sesudah perbaikan. Tiket tidak bisa ditutup sepihak sebelum penghuni menggeser bukti foto dan menekan Terima & Tutup.',
   },
   {
-    code: 'Fase 05',
-    title: 'Skor Mutu Developer & Verifikasi Dana Retensi KPR',
-    actor: 'Divisi Risiko & Kredit BTN',
+    tape: 'CEK 05',
+    title: 'Evaluasi Agunan & Persetujuan Pelepasan Dana Retensi',
+    copyOwner: 'Lembar Putih Asli Bank BTN',
     detail:
-      'Data kepatuhan SLA, tiket kritis terbuka, dan temuan duplikat teragregasi otomatis menjadi Skor Mutu Developer (0-100) sebagai acuan pelepasan dana retensi pemeliharaan dan evaluasi kuota Kredit Yasa Griya (KYG) proyek berikutnya.',
+      'Ketuntasan tiket kritis P1, kepatuhan SLA, dan keaslian bukti pada Lembar Putih BTN menentukan Skor Mutu Pengembang (0-100) untuk pencairan dana retensi 5% dan kuota KYG berikutnya.',
   },
 ] as const
 
 const FAQ_ITEMS = [
   {
+    clause: 'PASAL 01',
     q: 'Apakah GaransiKu menggantikan aplikasi pemerintah seperti Aku Huni atau BENAR-PKP?',
-    a: 'Tidak. GaransiKu memosisikan diri sebagai lapisan eksekusi teknis yang melengkapi sistem pemerintah. SiPetruk menjaga kualitas sebelum akad, Aku Huni memantau keterhunian dan rating kepuasan, BENAR-PKP menampung pengaduan publik, sedangkan GaransiKu mengelola alur kerja perbaikan tukang per unit hingga verifikasi dana retensi di bank penyalur.',
+    a: 'Tidak. GaransiKu melengkapi kanal yang sudah ada. SiPetruk menguji konstruksi sebelum akad, Aku Huni memantau keterhunian dan rating kepuasan, BENAR-PKP menampung pengaduan masyarakat, sedangkan GaransiKu adalah lembar kerja perbaikan teknis dua arah per ID unit hingga pelepasan dana retensi di bank.',
   },
   {
-    q: 'Margin developer rumah subsidi sangat tipis. Mengapa developer bersedia patuh pada sistem ini?',
-    a: 'Kunci insentifnya ada pada mekanisme dana retensi KPR di Bank BTN dan kuota pembiayaan proyek berikutnya (KYG). Dalam skema B2B2C bersama BTN, kelancaran verifikasi pelepasan dana retensi masa pemeliharaan dan peringkat mitra developer dikaitkan langsung dengan ketuntasan tiket cacat kritis (P1) dan kepatuhan SLA.',
+    clause: 'PASAL 02',
+    q: 'Mengapa memakai konsep formulir karbon rangkap tiga dan lakban kertas cek fisik?',
+    a: 'Di lapangan perumahan Indonesia, transaksi serah terima kunci selalu dipercaya lewat lembar karbon BAST (Putih untuk Bank, Merah Muda untuk Pengembang, Kuning untuk Pembeli) serta penandaan cacat dinding dengan lakban kertas dan spidol. Bahasa visual ini langsung akrab bagi warga MBR, mandor proyek, maupun analis kredit bank.',
   },
   {
-    q: 'Bagaimana GaransiKu melindungi developer jujur dari klaim kerusakan akibat renovasi mandiri penghuni?',
-    a: 'Paspor Rumah mencatat tanggal BAST resmi, cakupan komponen bawaan developer, foto kondisi awal, serta lokasi titik pada denah standar Tipe 36/60. Kerusakan pada area yang sudah dibongkar/direnovasi mandiri oleh penghuni atau dilaporkan melewati batas masa retensi otomatis ditolak oleh aturan domain.',
+    clause: 'PASAL 03',
+    q: 'Margin pengembang rumah subsidi tipis. Apa insentif agar mereka mematuhi SLA?',
+    a: 'Kepatuhan dikaitkan dengan pencairan dana retensi pemeliharaan KPR di Bank BTN dan persetujuan plafon Kredit Yasa Griya (KYG) tahap selanjutnya. Pengembang yang menuntaskan tiket P1 tepat waktu mendapatkan verifikasi pelepasan retensi yang cepat dan terukur.',
   },
   {
-    q: 'Bagaimana jika lokasi perumahan subsidi baru belum memiliki sinyal internet yang stabil?',
-    a: 'Portal Pembeli dibangun dengan arsitektur PWA offline-first. Saat tidak ada sinyal, laporan beserta sidik jari foto disimpan ke antrean lokal perangkat (IndexedDB). Kelayakan masa garansi divalidasi berdasarkan timestamp saat foto diambil (capturedAt), bukan saat sinyal kembali, sehingga hak garansi pembeli di hari-hari terakhir retensi tetap terlindungi.',
+    clause: 'PASAL 04',
+    q: 'Bagaimana melindungi pengembang jujur dari klaim kerusakan akibat renovasi mandiri penghuni?',
+    a: 'Berkas BAST mencatat tanggal mulai retensi, batas komponen standar Tipe 36/60, serta riwayat titik lakban awal. Klaim yang melampaui tenggat masa retensi atau berasal dari pembongkaran mandiri penghuni tidak masuk dalam tanggungan pengembang.',
   },
   {
-    q: 'Apakah deteksi duplikat foto dan klasifikasi keparahan memerlukan biaya server AI mahal?',
-    a: 'Tidak. Ekstraksi sidik jari visual 64-bit difference-hash (kanvas grayscale 9x8) berjalan langsung di browser perangkat pengguna dan dibandingkan menggunakan jarak Hamming 64-bit yang ringan, cepat, deterministik, dan hemat biaya operasional untuk skala ratusan ribu unit FLPP.',
+    clause: 'PASAL 05',
+    q: 'Bagaimana bila lokasi perumahan subsidi baru belum terjangkau sinyal seluler stabil?',
+    a: 'Lembar Pembeli berjalan sebagai PWA offline-first. Foto dan titik denah tersimpan di antrean lokal perangkat (IndexedDB), sementara keabsahan masa garansi dihitung dari jam foto diambil (capturedAt), bukan jam sinkronisasi internet.',
   },
 ] as const
 
@@ -176,7 +174,6 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [selectedHeroTicket, setSelectedHeroTicket] = useState<DefectTicket | null>(null)
 
-  // Impact simulator state (transparent hypothetical scenarios)
   const [activePresetId, setActivePresetId] = useState<string>('pilot')
   const [unitsCount, setUnitsCount] = useState<number>(SCENARIO_PRESETS[0].units)
   const [defectRatePct, setDefectRatePct] = useState<number>(SCENARIO_PRESETS[0].defectRatePct)
@@ -210,96 +207,69 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
   const avoidedCostRp = Math.round(
     unitsCount * (defectRatePct / 100) * savedPerUnitRp * (earlyResolutionPct / 100),
   )
-  // Conservative material debris estimate: ~85 kg puing bongkaran plester/atap/keramik dicegah per unit tertangani dini
   const avoidedDebrisTons = ((earlyHandledUnits * 85) / 1000).toFixed(1)
 
   const previewTicket = selectedHeroTicket ?? unitTickets.find((t) => t.severity === 'CRITICAL') ?? unitTickets[0]
 
   return (
-    <div className="min-h-dvh bg-[#F2F2F7] text-ink-primary">
-      {/* Top Sticky Navigation */}
-      <header className="glass-ultra-thin sticky top-0 z-40 border-b border-slate-900/8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-[#E4DDD0] text-ink-primary">
+      {/* Official Printed Top Ledger Header */}
+      <header className="sticky top-0 z-40 border-b-2 border-[#1C1917] bg-[#FCFBF8]">
+        {/* Thin Triplicate Color Edge Strip at very top */}
+        <div aria-hidden="true" className="grid h-1.5 grid-cols-3 border-b border-[#1C1917]/30">
+          <span className="bg-[#FCFBF8]" />
+          <span className="bg-[#FADCE4]" />
+          <span className="bg-[#FDE68A]" />
+        </div>
+
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
           <a
             href="#beranda"
-            className="flex min-h-11 items-center gap-3 rounded-xl px-1 text-left"
-            aria-label="GaransiKu: Kembali ke atas halaman"
+            className="flex min-h-11 items-center gap-3 px-1 text-left"
+            aria-label="GaransiKu: Kembali ke atas berkas"
           >
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-              style={{
-                background: 'linear-gradient(145deg, #1A5494 0%, #0F3D6E 60%, #0B6E66 100%)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px -2px rgba(15,61,110,0.35)',
-              }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[3px] border-2 border-[#1C1917] bg-[#14284B] font-mono text-[13px] font-extrabold text-[#FDE68A] shadow-[2px_2px_0_#1C1917]"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M3 10.5L12 3.5L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M9 14.5L11.2 16.7L15.5 12.2"
-                  stroke="#5EEAD4"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              BAST
             </span>
             <span>
-              <span className="block text-[18px] leading-none font-extrabold tracking-tight text-[#0F3D6E]">
+              <span className="block text-[18px] leading-none font-extrabold tracking-tight text-[#1C1917]">
                 GaransiKu
               </span>
-              <span className="mt-0.5 block text-[11px] font-semibold text-ink-secondary">
-                Paspor Mutu & Retensi Rumah Subsidi
+              <span className="mt-0.5 block font-mono text-[10px] font-bold tracking-wider text-ink-secondary uppercase">
+                BERKAS RETENSI RANGKAP 3 • RUMAH SUBSIDI
               </span>
             </span>
           </a>
 
-          <nav aria-label="Navigasi bagian halaman" className="hidden items-center gap-1 md:flex">
-            <a
-              href="#urgensi"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
-            >
-              Urgensi & Ekosistem
-            </a>
-            <a
-              href="#alur-kerja"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
-            >
-              Alur A-Z
-            </a>
-            <a
-              href="#arsitektur"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
-            >
-              Arsitektur
-            </a>
-            <a
-              href="#simulasi-dampak"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
-            >
-              Hitungan Dampak
-            </a>
-            <a
-              href="#faq"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
-            >
-              FAQ
-            </a>
+          <nav aria-label="Navigasi bab dokumen" className="hidden items-center gap-1 md:flex">
+            {[
+              ['#urgensi', '01. Urgensi & Ekosistem'],
+              ['#alur-kerja', '02. Jalan Cek Fisik'],
+              ['#arsitektur', '03. Cetak Biru'],
+              ['#simulasi-dampak', '04. Kertas Kerja RAB'],
+              ['#faq', '05. Pasal FAQ'],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="min-h-11 inline-flex items-center rounded-[3px] px-2.5 py-2 font-mono text-[12px] font-bold text-ink-secondary transition-colors hover:bg-[#EFECE4] hover:text-ink-primary"
+              >
+                {label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onEnterSimulation()}
-              className="btn-swift-primary inline-flex min-h-11 items-center gap-2 px-4 py-2.5 text-[14px] font-bold"
+              className="btn-swift-primary inline-flex min-h-11 items-center gap-2 px-4 py-2 text-[13px] font-extrabold"
             >
-              <Play size={16} aria-hidden="true" />
-              <span>Simulasi 3 Peran</span>
+              <Play size={15} aria-hidden="true" />
+              <span>Buka Berkas Simulasi</span>
             </button>
 
             <button
@@ -307,7 +277,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-landing-nav"
-              aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              aria-label={mobileMenuOpen ? 'Tutup daftar bab' : 'Buka daftar bab'}
               className="btn-swift-tinted inline-flex h-11 w-11 items-center justify-center md:hidden"
             >
               {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -319,22 +289,22 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           <nav
             id="mobile-landing-nav"
             aria-label="Navigasi mobile"
-            className="border-t border-slate-900/8 bg-white px-4 py-3 md:hidden"
+            className="border-t-2 border-[#1C1917] bg-[#FCFBF8] px-4 py-3 md:hidden"
           >
             <ul className="flex flex-col gap-1">
               {[
-                ['#urgensi', 'Urgensi & Posisi Ekosistem'],
-                ['#alur-kerja', 'Alur Kerja Sistem A sampai Z'],
-                ['#arsitektur', 'Arsitektur & Verifikasi Foto'],
-                ['#simulasi-dampak', 'Simulator Dampak Ekonomi'],
-                ['#ruang-simulasi', 'Pintu Simulasi 3 Peran'],
-                ['#faq', 'Pertanyaan Umum (FAQ)'],
+                ['#urgensi', '01. Urgensi & Matriks Pemerintah'],
+                ['#alur-kerja', '02. Jalan Cek Fisik A sampai Z'],
+                ['#arsitektur', '03. Cetak Biru Arsitektur Sistem'],
+                ['#simulasi-dampak', '04. Kertas Kerja Hitungan Dampak'],
+                ['#ruang-simulasi', '05. Berkas Tembusan 3 Peran'],
+                ['#faq', '06. Pasal Tanya Jawab (FAQ)'],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a
                     href={href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-11 items-center rounded-xl px-3 text-[15px] font-semibold text-ink-primary hover:bg-slate-900/5"
+                    className="flex min-h-11 items-center rounded-[3px] px-3 font-mono text-[13px] font-bold text-ink-primary hover:bg-[#EFECE4]"
                   >
                     {label}
                   </a>
@@ -346,174 +316,217 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
       </header>
 
       <main id="beranda">
-        {/* HERO SECTION: Asymmetric 7/5 Architectural Split */}
-        <section className="relative overflow-hidden border-b border-slate-900/8 bg-gradient-to-b from-white via-[#F6F8FB] to-[#F2F2F7] pt-8 pb-16 sm:pt-12 sm:pb-20">
+        {/* HERO STAGE: Triplicate Carbon-Copy Dossier + Site-Walk Clipboard */}
+        <section className="border-b-2 border-[#1C1917] py-8 sm:py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Left Column: Narrative, CTAs, Sourced Macro Facts */}
-              <div className="lg:col-span-7 lg:pt-2">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                  BTN Housingpreneur Batch 3 • Kategori Mahasiswa: Housing Innovation
-                </p>
+            <div className="grid items-start gap-9 lg:grid-cols-12 lg:gap-10">
+              {/* Left Column: Stacked 3-Ply Official Dossier Sheet */}
+              <div className="triplicate-stack p-5 sm:p-8 lg:col-span-7">
+                {/* Document Top Serial Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1C1917] pb-3">
+                  <span className="font-mono text-[11px] font-extrabold tracking-wider text-[#14284B] uppercase">
+                    DOKUMEN INOVASI • BTN HOUSINGPRENEUR BATCH 3 (MAHASISWA)
+                  </span>
+                  <span
+                    className="rubber-stamp text-[10px] text-[#991B1B]"
+                    style={{ transform: 'rotate(-2deg)', background: '#FEE2E2' }}
+                  >
+                    <Stamp size={12} aria-hidden="true" />
+                    RANGKAP 3 TERKENDALI
+                  </span>
+                </div>
 
-                <h1 className="mt-3 text-[34px] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#0F172A] sm:text-[46px] lg:text-[52px]">
+                <h1 className="mt-5 text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#1C1917] sm:text-[44px]">
                   Rumah subsidi yang tetap layak setelah serah terima kunci.
                 </h1>
 
-                <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-secondary sm:text-[18px]">
-                  Pemerintah telah menjaga kelayakan konstruksi <strong className="font-semibold text-ink-primary">sebelum akad</strong> melalui SiPetruk.{' '}
-                  <strong className="font-semibold text-ink-primary">GaransiKu</strong> mengawal fase kritis{' '}
-                  <strong className="font-semibold text-ink-primary">90 hingga 180 hari masa pemeliharaan pasca-BAST</strong> lewat tiket perbaikan berbukti foto per ID Konstruksi, SLA tukang terukur, konfirmasi dua arah penghuni, dan sinyal kelayakan pelepasan dana retensi KPR bagi Bank BTN.
+                <p className="mt-4 text-[16px] leading-relaxed text-ink-secondary sm:text-[17px]">
+                  Mendigitalkan tradisi paling dipercaya saat serah terima kunci rumah: <strong className="font-bold text-ink-primary">formulir BAST karbon rangkap tiga</strong> dan <strong className="font-bold text-ink-primary">lakban kertas penanda cacat di dinding</strong>. Berjangkar pada <strong className="font-bold text-ink-primary">ID Konstruksi SiPetruk</strong>, setiap temuan pasca-akad terekam serentak di tiga lembar resmi:
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                {/* 3 Carbon Copy Direct Launch Strips */}
+                <div className="mt-5 grid gap-2.5 sm:grid-cols-3" role="group" aria-label="Pilih lembar tembusan">
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('BUYER')}
-                    className="btn-swift-primary inline-flex min-h-12 items-center gap-2.5 px-6 py-3 text-[15px] font-bold"
+                    className="pressable flex min-h-14 flex-col justify-between rounded-[3px] border-2 border-[#78350F] bg-[#FEF3C7] p-2.5 text-left shadow-[2px_2px_0_#78350F]"
                   >
-                    <Play size={18} aria-hidden="true" />
-                    <span>Buka Ruang Simulasi Interaktif</span>
+                    <span className="font-mono text-[10px] font-extrabold text-[#78350F]">
+                      LEMBAR 3 • KUNING
+                    </span>
+                    <span className="mt-0.5 text-[13px] font-extrabold text-[#1C1917]">
+                      Pegangan Pembeli MBR
+                    </span>
                   </button>
-                  <a
-                    href="#alur-kerja"
-                    className="btn-swift-tinted inline-flex min-h-12 items-center px-5 py-3 text-[15px] font-bold"
-                  >
-                    Pelajari Cara Kerja A sampai Z
-                  </a>
-                </div>
 
-                {/* Quick Role Jump Strip */}
-                <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
-                  <span className="font-semibold text-ink-secondary">Lompat langsung ke peran:</span>
-                  <button
-                    type="button"
-                    onClick={() => onEnterSimulation('BUYER')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
-                  >
-                    1. Pembeli MBR (PWA)
-                  </button>
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('DEVELOPER')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
+                    className="pressable flex min-h-14 flex-col justify-between rounded-[3px] border-2 border-[#881337] bg-[#FADCE4] p-2.5 text-left shadow-[2px_2px_0_#881337]"
                   >
-                    2. Developer Mitra
+                    <span className="font-mono text-[10px] font-extrabold text-[#881337]">
+                      LEMBAR 2 • MERAH MUDA
+                    </span>
+                    <span className="mt-0.5 text-[13px] font-extrabold text-[#1C1917]">
+                      SPK Developer Mitra
+                    </span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('BTN')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
+                    className="pressable flex min-h-14 flex-col justify-between rounded-[3px] border-2 border-[#1C1917] bg-[#FCFBF8] p-2.5 text-left shadow-[2px_2px_0_#1C1917]"
                   >
-                    3. Eksekutif BTN
+                    <span className="font-mono text-[10px] font-extrabold text-[#14284B]">
+                      LEMBAR 1 • PUTIH ASLI
+                    </span>
+                    <span className="mt-0.5 text-[13px] font-extrabold text-[#1C1917]">
+                      Arsip Agunan Bank BTN
+                    </span>
                   </button>
                 </div>
 
-                {/* Real Sourced Statistics Strip */}
-                <dl className="mt-10 grid gap-4 border-t border-slate-900/10 pt-7 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Realisasi FLPP 2025</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#0F3D6E] tabular-nums">
-                      278.868 <span className="text-[15px] font-bold">unit</span>
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Senilai Rp34,64 triliun. Volume penyaluran tinggi menuntut pengawasan mutu pasca-akad (Sumber: BP Tapera / Bisnis.com).
-                    </p>
-                  </div>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onEnterSimulation('BUYER')}
+                    className="btn-swift-primary inline-flex min-h-12 items-center gap-2 px-5 py-3 text-[15px] font-extrabold"
+                  >
+                    <Play size={17} aria-hidden="true" />
+                    <span>Mulai Jalan Cek Fisik (Simulasi)</span>
+                  </button>
+                  <a
+                    href="#alur-kerja"
+                    className="btn-swift-tinted inline-flex min-h-12 items-center px-4 py-3 text-[14px] font-extrabold"
+                  >
+                    Lihat Alur Berkas A sampai Z
+                  </a>
+                </div>
 
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Backlog Kelayakan Hunian</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#B25000] tabular-nums">
-                      24,03%
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Setara ~18,01 juta rumah tangga menghuni rumah belum layak, di samping 9,29 juta backlog kepemilikan (Sumber: BPS 2026).
-                    </p>
-                  </div>
+                {/* Printed Ledger Macro Fact Table */}
+                <div className="perforated-top mt-7 pt-5">
+                  <p className="mb-2 font-mono text-[10px] font-extrabold tracking-widest text-ink-secondary uppercase">
+                    CATATAN DATA MAKRO PERUMAHAN NASIONAL (SUMBER TERVERIFIKASI):
+                  </p>
+                  <dl className="grid border-2 border-[#1C1917] bg-white sm:grid-cols-3">
+                    <div className="border-b border-[#1C1917] p-3.5 sm:border-r sm:border-b-0">
+                      <dt className="font-mono text-[10px] font-bold text-ink-secondary uppercase">
+                        REALISASI FLPP 2025
+                      </dt>
+                      <dd className="mt-1 font-mono text-[22px] leading-tight font-extrabold text-[#14284B] tabular-nums">
+                        278.868 unit
+                      </dd>
+                      <p className="mt-1 text-[11.5px] leading-snug text-ink-secondary">
+                        Senilai Rp34,64 T. Risiko mutu pasca-akad membesar seiring rekor kuota (BP Tapera / Bisnis.com).
+                      </p>
+                    </div>
 
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Jendela Kritis Pasca-BAST</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#0B6E66] tabular-nums">
-                      90-180 <span className="text-[15px] font-bold">hari</span>
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Masa retensi pemeliharaan konstruksi dalam BAST/PKS tempat cacat awal wajib diperbaiki pengembang.
-                    </p>
-                  </div>
-                </dl>
+                    <div className="border-b border-[#1C1917] p-3.5 sm:border-r sm:border-b-0">
+                      <dt className="font-mono text-[10px] font-bold text-ink-secondary uppercase">
+                        BACKLOG KELAYAKAN
+                      </dt>
+                      <dd className="mt-1 font-mono text-[22px] leading-tight font-extrabold text-[#9A3412] tabular-nums">
+                        24,03% RT
+                      </dd>
+                      <p className="mt-1 text-[11.5px] leading-snug text-ink-secondary">
+                        ~18,01 juta rumah tangga menghuni rumah belum layak, selain 9,29 juta backlog milik (BPS 2026).
+                      </p>
+                    </div>
+
+                    <div className="p-3.5">
+                      <dt className="font-mono text-[10px] font-bold text-ink-secondary uppercase">
+                        MASA RETENSI BAST
+                      </dt>
+                      <dd className="mt-1 font-mono text-[22px] leading-tight font-extrabold text-[#0F5D4E] tabular-nums">
+                        90-180 hari
+                      </dd>
+                      <p className="mt-1 text-[11.5px] leading-snug text-ink-secondary">
+                        Jendela hukum pemeliharaan pasca-BAST tempat pengembang wajib memperbaiki cacat awal.
+                      </p>
+                    </div>
+                  </dl>
+                </div>
               </div>
 
-              {/* Right Column: Live Interactive Instrument Preview */}
-              <div className="lg:col-span-5">
-                <div className="card-swift p-4 sm:p-5">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[11px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                        Pratinjau Interaktif Langsung
+              {/* Right Column: Physical Site-Inspection Clipboard with Masking Tape */}
+              <div className="relative pt-3 lg:col-span-5">
+                {/* Metallic Clipboard Clip Top */}
+                <div
+                  aria-hidden="true"
+                  className="mx-auto -mb-3 relative z-10 flex h-7 w-36 items-center justify-center rounded-t-[4px] border-2 border-[#1C1917] bg-[#57534E] shadow-sm"
+                >
+                  <span className="h-2 w-20 rounded-full bg-[#D6D3D1]" />
+                </div>
+
+                <div className="rounded-[6px] border-2 border-[#1C1917] bg-[#C7B299] p-3 shadow-[6px_6px_0_rgba(28,25,23,0.25)] sm:p-4">
+                  <div className="ncr-sheet-white p-3.5 sm:p-4">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className="masking-tape px-2.5 py-1 font-mono text-[10.5px] font-extrabold uppercase"
+                        style={{ transform: 'rotate(-1deg)' }}
+                      >
+                        PAPAN JALAN CEK FISIK (INTERAKTIF)
                       </span>
-                      <h2 className="text-[16px] font-bold text-ink-primary">
-                        Paspor Rumah & Denah Cacat Tipe 36/60
-                      </h2>
-                    </div>
-                    <span className="rounded-full bg-slate-900/6 px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-secondary">
-                      Data Simulasi Pilot
-                    </span>
-                  </div>
-
-                  <PasporWalletCard
-                    unit={activeUnit}
-                    warranty={warranty}
-                    developerName={activeDeveloper?.name ?? 'Developer Mitra BTN'}
-                    onCopy={onCopySipetruk}
-                  />
-
-                  <div className="mt-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-bold text-ink-primary">
-                        Ketuk pin pada denah untuk inspeksi tiket unit:
-                      </p>
-                      <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
-                        {`${unitTickets.length} titik tercatat`}
+                      <span className="font-mono text-[10px] font-bold text-ink-secondary">
+                        DATA SIMULASI PILOT
                       </span>
                     </div>
 
-                    <FloorplanCanvas
-                      tickets={unitTickets}
-                      mode="view"
-                      onSelectTicket={(ticket) => setSelectedHeroTicket(ticket)}
+                    <PasporWalletCard
+                      unit={activeUnit}
+                      warranty={warranty}
+                      developerName={activeDeveloper?.name ?? 'Developer Mitra BTN'}
+                      onCopy={onCopySipetruk}
                     />
 
-                    {previewTicket && (
-                      <div className="mt-3 rounded-2xl border border-slate-900/8 bg-[#F8FAFC] p-3.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[12px] font-bold text-ink-secondary">
-                              {previewTicket.id}
-                            </span>
-                            <SeverityBadge severity={previewTicket.severity} />
-                            <SlaBadge status={getTicketSlaStatus(previewTicket, effectiveNow)} />
-                          </div>
-                          <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
-                            {formatSlaCountdown(previewTicket, effectiveNow)}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-[14px] font-bold text-ink-primary">
-                          {`${previewTicket.title} (${previewTicket.room})`}
-                        </p>
-                        <div className="mt-2.5 flex items-center justify-between gap-2">
-                          <span className="text-[12px] text-ink-secondary">
-                            {`Status: ${STATUS_LABEL[previewTicket.status]}`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onEnterSimulation('BUYER')}
-                            className="btn-swift-accent min-h-11 px-3.5 py-2 text-[13px] font-bold"
-                          >
-                            Tindak Lanjuti di Simulasi
-                          </button>
-                        </div>
+                    <div className="mt-4">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <h2 className="font-mono text-[12px] font-extrabold text-ink-primary uppercase">
+                          KETUK TEMPELAN LAKBAN DI DENAH:
+                        </h2>
+                        <span className="font-mono text-[11px] font-bold text-ink-secondary tabular-nums">
+                          {`${unitTickets.length} LAKBAN`}
+                        </span>
                       </div>
-                    )}
+
+                      <FloorplanCanvas
+                        tickets={unitTickets}
+                        mode="view"
+                        onSelectTicket={(ticket) => setSelectedHeroTicket(ticket)}
+                      />
+
+                      {previewTicket && (
+                        <div className="mt-3 rounded-[3px] border-[1.5px] border-[#1C1917] bg-[#FFFDF2] p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-[12px] font-extrabold text-[#14284B]">
+                                {previewTicket.id}
+                              </span>
+                              <SeverityBadge severity={previewTicket.severity} />
+                              <SlaBadge status={getTicketSlaStatus(previewTicket, effectiveNow)} />
+                            </div>
+                            <span className="font-mono text-[11px] font-bold text-ink-secondary tabular-nums">
+                              {formatSlaCountdown(previewTicket, effectiveNow)}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-[14px] font-extrabold text-ink-primary">
+                            {`${previewTicket.title} (${previewTicket.room})`}
+                          </p>
+                          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-dashed border-[#1C1917]/30 pt-2">
+                            <span className="font-mono text-[11px] font-bold text-ink-secondary">
+                              {`STATUS: ${STATUS_LABEL[previewTicket.status].toUpperCase()}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onEnterSimulation('BUYER')}
+                              className="btn-swift-accent min-h-11 px-3 py-1.5 text-[12px] font-extrabold"
+                            >
+                              Buka Lembar Kuning
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -521,37 +534,46 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           </div>
         </section>
 
-        {/* SECTION 2: URGENSI & MATRIKS POSISI EKOSISTEM PEMERINTAH */}
-        <section id="urgensi" className="scroll-mt-20 py-16 sm:py-20">
+        {/* SECTION 01: URGENSI & MATRIKS PELENGKAP PEMERINTAH */}
+        <section id="urgensi" className="scroll-mt-20 py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-                  01 • Masalah Nyata & Posisi Ekosistem
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[34px]">
-                  Mengapa rumah lolos akad masih sering mengalami renovasi dini?
+                <span
+                  className="masking-tape inline-block px-3 py-1 font-mono text-[11px] font-extrabold uppercase"
+                  style={{ transform: 'rotate(-1deg)' }}
+                >
+                  BAB 01 • LATAR BELAKANG LAPANGAN
+                </span>
+                <h2 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[32px]">
+                  Celah pengawasan sesudah kunci berpindah tangan.
                 </h2>
-                <p className="mt-4 text-[16px] leading-relaxed text-ink-secondary">
-                  Temuan lapangan Kementerian PKP di berbagai klaster Jabodetabek serta kajian arsitektur menunjukkan pola berulang pada sebagian rumah subsidi: keramik retak, rembesan dinding kamar mandi, atap bocor saat hujan deras, dan pipa sanitasi tidak optimal dalam bulan-bulan pertama dihuni.
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-secondary">
+                  Inspeksi pra-akad menjaga rumah layak jual, namun ujian sesungguhnya muncul saat rumah mulai dihuni dan diguyur hujan: keramik terangkat, dinding kamar mandi merembes, atap bocor, dan pipa mampet.
                 </p>
 
-                <div className="mt-6 space-y-3">
-                  <div className="card-swift p-4">
-                    <h3 className="text-[15px] font-bold text-ink-primary">
-                      Bagi Pembeli MBR: Klaim lisan lewat chat tidak berbekas
+                <div className="mt-5 space-y-3">
+                  <div className="ncr-sheet-yellow p-4">
+                    <p className="font-mono text-[10px] font-extrabold text-[#78350F] uppercase">
+                      KELUHAN UMUM DI LEMBAR PEMBELI:
+                    </p>
+                    <h3 className="mt-1 text-[15px] font-extrabold text-ink-primary">
+                      Komplain lisan hilang begitu masa garansi 90 hari lewat
                     </h3>
-                    <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
-                      Keluhan ke pengawas lapangan sering diulur hingga masa garansi 90 hari lewat, memaksa keluarga berpenghasilan rendah berutang lagi untuk renovasi dini.
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Tanpa tanda terima tertulis per titik cacat, janji perbaikan mandor sering menguap hingga batas retensi berakhir, memaksa keluarga MBR merogoh tabungan sendiri untuk renovasi dini.
                     </p>
                   </div>
 
-                  <div className="card-swift p-4">
-                    <h3 className="text-[15px] font-bold text-ink-primary">
-                      Bagi Bank BTN: Risiko penurunan mutu agunan KPR tenor 15-20 tahun
+                  <div className="ncr-sheet-white p-4">
+                    <p className="font-mono text-[10px] font-extrabold text-[#14284B] uppercase">
+                      RISIKO DI LEMBAR ARSIP BANK BTN:
+                    </p>
+                    <h3 className="mt-1 text-[15px] font-extrabold text-ink-primary">
+                      Penurunan mutu fisik agunan KPR berjangka 15-20 tahun
                     </h3>
-                    <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
-                      Kerusakan struktural dini yang dibiarkan meningkatkan risiko rumah ditinggalkan penghuni (tidak dihuni) dan memicu kredit bermasalah di masa depan.
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Kerusakan awal yang tidak tertangani merusak kualitas bangunan kolateral dan meningkatkan risiko unit ditinggalkan penghuni.
                     </p>
                   </div>
                 </div>
@@ -559,44 +581,46 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
 
               <div id="ekosistem" className="lg:col-span-7">
                 <div className="card-swift overflow-hidden">
-                  <div className="border-b border-slate-900/8 bg-[#0F3D6E] px-5 py-4 text-white sm:px-6">
+                  <div className="border-b-2 border-[#1C1917] bg-[#14284B] px-5 py-4 text-white">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-[17px] font-bold">
-                        Matriks Posisi: Melengkapi Kanal Pemerintah yang Sudah Ada
+                      <h3 className="text-[16px] font-extrabold">
+                        Jadwal Pemetaan Ekosistem: Melengkapi Sistem Pemerintah
                       </h3>
-                      <span className="rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold">
-                        Integrasi Non-Tumpang Tindih
+                      <span className="rounded-[2px] border border-[#FDE68A] bg-[#FDE68A]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#FDE68A]">
+                        NON-TUMPANG TINDIH
                       </span>
                     </div>
-                    <p className="mt-1 text-[13px] text-white/85">
-                      Pemerintah sudah memiliki kanal pra-akad, pemantauan keterhunian, dan pengaduan. GaransiKu mengisi ruang eksekusi perbaikan terukur per ID unit.
+                    <p className="mt-1 text-[13px] text-slate-200">
+                      Pemerintah telah menyediakan kanal inspeksi pra-akad, keterhunian, dan pengaduan. GaransiKu menjadi formulir kerja perbaikan tiga pihak di lapangan.
                     </p>
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-left text-[14px]">
+                    <table className="w-full border-collapse text-left text-[13.5px]">
                       <thead>
-                        <tr className="border-b border-slate-900/10 bg-slate-50 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
-                          <th scope="col" className="px-5 py-3.5">
-                            Sistem Eksisting
+                        <tr className="border-b-2 border-[#1C1917] bg-[#EFECE4] font-mono text-[11px] font-extrabold text-ink-primary uppercase">
+                          <th scope="col" className="border-r border-[#1C1917]/25 px-4 py-3">
+                            Kanal Pemerintah
                           </th>
-                          <th scope="col" className="px-5 py-3.5">
-                            Fungsi Saat Ini
+                          <th scope="col" className="border-r border-[#1C1917]/25 px-4 py-3">
+                            Cakupan Eksisting
                           </th>
-                          <th scope="col" className="px-5 py-3.5 text-[#0B6E66]">
-                            Nilai Tambah GaransiKu
+                          <th scope="col" className="px-4 py-3 text-[#0F5D4E]">
+                            Peran Tambahan GaransiKu
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-900/8">
+                      <tbody className="divide-y divide-[#1C1917]/25 bg-[#FCFBF8]">
                         {ECOSYSTEM_ROWS.map((row) => (
                           <tr key={row.system} className="align-top">
-                            <td className="px-5 py-4">
-                              <p className="font-bold text-ink-primary">{row.system}</p>
-                              <p className="mt-0.5 text-[12px] font-medium text-ink-secondary">{row.owner}</p>
+                            <td className="border-r border-[#1C1917]/25 px-4 py-3.5">
+                              <p className="font-extrabold text-ink-primary">{row.system}</p>
+                              <p className="mt-0.5 font-mono text-[11px] text-ink-secondary">{row.owner}</p>
                             </td>
-                            <td className="px-5 py-4 leading-relaxed text-ink-secondary">{row.existingScope}</td>
-                            <td className="bg-teal-900/[0.03] px-5 py-4 leading-relaxed font-semibold text-ink-primary">
+                            <td className="border-r border-[#1C1917]/25 px-4 py-3.5 leading-relaxed text-ink-secondary">
+                              {row.existingScope}
+                            </td>
+                            <td className="bg-[#E6F4F1]/45 px-4 py-3.5 leading-relaxed font-semibold text-ink-primary">
                               {row.garansikuGap}
                             </td>
                           </tr>
@@ -610,57 +634,66 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           </div>
         </section>
 
-        {/* SECTION 3: ALUR KERJA A SAMPAI Z + INTERACTIVE BEFORE/AFTER */}
-        <section id="alur-kerja" className="scroll-mt-20 border-y border-slate-900/8 bg-white py-16 sm:py-20">
+        {/* SECTION 02: JALAN CEK FISIK 5 TAHAP + BUKTI FOTO DITEMPEL LAKBAN */}
+        <section
+          id="alur-kerja"
+          className="scroll-mt-20 border-y-2 border-[#1C1917] bg-[#F5F1E6] py-14 sm:py-18"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                02 • Alur Operasional A sampai Z
-              </p>
-              <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
-                Lima tahap tertutup dari serah terima kunci hingga pelepasan dana retensi.
+              <span
+                className="masking-tape inline-block px-3 py-1 font-mono text-[11px] font-extrabold uppercase"
+                style={{ transform: 'rotate(0.8deg)' }}
+              >
+                BAB 02 • PROSEDUR CEK FISIK A SAMPAI Z
+              </span>
+              <h2 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[35px]">
+                Dari tempelan lakban di dinding hingga pelepasan dana retensi di bank.
               </h2>
             </div>
 
-            <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start">
-              {/* 5-Phase Vertical Architectural Stepper */}
-              <ol className="relative space-y-4 lg:col-span-7">
-                {WORKFLOW_PHASES.map((phase, idx) => (
+            <div className="mt-9 grid gap-9 lg:grid-cols-12 lg:items-start">
+              {/* Left: 5 Printed Form Rows with Masking-Tape Step Tags */}
+              <ol className="space-y-3.5 lg:col-span-7">
+                {WORKFLOW_PHASES.map((phase) => (
                   <li
-                    key={phase.code}
-                    className=" relative rounded-2xl border border-slate-900/8 bg-[#F8FAFC] p-5 transition-colors hover:border-[#0F3D6E]/25"
+                    key={phase.tape}
+                    className="card-swift relative p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-mono text-[12px] font-extrabold text-[#0F3D6E]">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0F3D6E] text-[11px] text-white tabular-nums">
-                          {idx + 1}
-                        </span>
-                        {phase.code}
+                      <span
+                        className="masking-tape px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#991B1B]"
+                        style={{ transform: 'rotate(-1.5deg)' }}
+                      >
+                        {phase.tape}
                       </span>
-                      <span className="rounded-full bg-slate-900/6 px-3 py-1 text-[12px] font-semibold text-ink-secondary">
-                        {phase.actor}
+                      <span className="rounded-[2px] border border-[#1C1917]/30 bg-[#EFECE4] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-ink-secondary">
+                        {phase.copyOwner}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 text-[17px] font-bold text-ink-primary">{phase.title}</h3>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">{phase.detail}</p>
+                    <h3 className="mt-2.5 text-[17px] font-extrabold text-ink-primary">{phase.title}</h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">{phase.detail}</p>
                   </li>
                 ))}
               </ol>
 
-              {/* Right Sticky Card: Live Draggable Two-Way Verification */}
+              {/* Right: Taped Photo Comparison Form */}
               <div className="lg:sticky lg:top-24 lg:col-span-5">
-                <div className="card-swift p-5 sm:p-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-900/10 px-3 py-1 text-[12px] font-bold text-[#0B6E66]">
-                    <ShieldCheck size={15} aria-hidden="true" />
-                    Coba Geser Bukti Verifikasi Dua Arah
-                  </span>
+                <div className="ncr-sheet-pink p-5 sm:p-6" style={{ boxShadow: '4px 4px 0 rgba(136, 19, 55, 0.2)' }}>
+                  <div className="flex items-center justify-between gap-2 border-b border-[#881337]/30 pb-2.5">
+                    <span className="font-mono text-[10.5px] font-extrabold text-[#881337] uppercase">
+                      LAMPIRAN BUKTI FISIK • PARAF DUA ARAH
+                    </span>
+                    <span className="rubber-stamp text-[9.5px] text-[#0F5D4E] bg-[#E6F4F1]">
+                      WAJIB UJI GESER
+                    </span>
+                  </div>
 
                   <h3 className="mt-3 text-[20px] leading-snug font-extrabold text-ink-primary">
-                    Developer tidak dapat menutup tiket secara sepihak.
+                    Pengembang tidak bisa menutup tiket tanpa paraf terima penghuni.
                   </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-                    Geser pembatas foto pada sampel tiket <span className="font-mono font-bold text-ink-primary">#GK-2026-0138</span> di bawah ini. Jika hasil kerja tukang masih merembes, penghuni cukup menekan{' '}
-                    <strong className="text-ink-primary">Ajukan Ulang</strong> tanpa me-reset arloji SLA asli.
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-secondary">
+                    Geser garis pembanding pada berkas <span className="font-mono font-extrabold text-ink-primary">#GK-2026-0138</span>. Bila hasil tambalan masih lembap, penghuni menekan <strong className="text-ink-primary">Ajukan Ulang</strong> dan arloji SLA asli tidak di-reset.
                   </p>
 
                   {sampleBeforeAfterTicket && sampleBeforeAfterTicket.afterPhoto && (
@@ -668,8 +701,8 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                       <BeforeAfterSlider
                         leftSrc={resolvePhotoSrc(sampleBeforeAfterTicket.beforePhoto.photoUrl)}
                         rightSrc={resolvePhotoSrc(sampleBeforeAfterTicket.afterPhoto.photoUrl)}
-                        leftLabel="SEBELUM PERBAIKAN"
-                        rightLabel="SESUDAH PERBAIKAN"
+                        leftLabel="SEBELUM (PEMBELI)"
+                        rightLabel="SESUDAH (TUKANG)"
                         leftTime={formatShortDateTime(sampleBeforeAfterTicket.beforePhoto.capturedAt)}
                         rightTime={formatShortDateTime(sampleBeforeAfterTicket.afterPhoto.capturedAt)}
                         ariaLabel="Geser untuk membandingkan foto sebelum dan sesudah perbaikan kamar mandi"
@@ -679,16 +712,16 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                     </div>
                   )}
 
-                  <div className="mt-4 rounded-2xl bg-slate-900/[0.04] p-3.5 text-[13px] leading-relaxed text-ink-secondary">
-                    <strong className="text-ink-primary">Perlindungan seimbang:</strong> Penghuni terlindungi dari penutupan tiket sepihak, sementara developer terlindungi dari klaim di luar masa garansi atau kerusakan akibat bongkar-pasang mandiri penghuni.
+                  <div className="perforated-top mt-4 pt-3 text-[12.5px] leading-relaxed text-ink-secondary">
+                    <strong className="text-ink-primary">Adil bagi kedua pihak:</strong> Pembeli terlindungi dari klaim selesai fiktif, sedangkan pengembang terlindungi dari tuntutan di luar masa garansi atau akibat renovasi mandiri.
                   </div>
 
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('BUYER')}
-                    className="btn-swift-accent mt-4 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[15px] font-bold"
+                    className="btn-swift-accent mt-4 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-extrabold"
                   >
-                    <span>Uji Konfirmasi Tiket #GK-2026-0138 di Portal Pembeli</span>
+                    <span>Paraf atau Tolak Tiket #GK-2026-0138 di Lembar Kuning</span>
                   </button>
                 </div>
               </div>
@@ -696,190 +729,183 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           </div>
         </section>
 
-        {/* SECTION 4: ARSITEKTUR SISTEM & KEAMANAN BUKTI (Blueprint Contrast Stage) */}
-        <section id="arsitektur" className="scroll-mt-20 bg-[#0B2948] py-16 text-white sm:py-20">
+        {/* SECTION 03: CYANOTYPE ARCHITECTURAL BLUEPRINT DIAGRAM */}
+        <section id="arsitektur" className="scroll-mt-20 border-b-2 border-[#1C1917] bg-[#102A49] py-14 text-white sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#5EEAD4] uppercase">
-                  03 • Arsitektur Teknis & Integritas Bukti
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight sm:text-[36px]">
-                  Dirancang ringan untuk HP penghuni, deterministik untuk audit perbankan.
+                <span className="inline-block rounded-[2px] border border-[#93C5FD] bg-[#193B66] px-2.5 py-1 font-mono text-[11px] font-extrabold tracking-wider text-[#BAE6FD] uppercase">
+                  BAB 03 • CETAK BIRU ARSITEKTUR TEKNIS
+                </span>
+                <h2 className="mt-2.5 text-[28px] leading-tight font-extrabold tracking-tight sm:text-[34px]">
+                  Ringan di ponsel penghuni, ketat di meja audit perbankan.
                 </h2>
               </div>
-              <p className="text-[15px] leading-relaxed text-slate-200 lg:col-span-5">
-                Tanpa ketergantungan server mahal: ekstraksi sidik jari gambar berjalan di perangkat, sedangkan mesin aturan garansi dan SLA diuji dengan 115 pengujian otomatis berbasis properti.
+              <p className="text-[14.5px] leading-relaxed text-slate-200 lg:col-span-5">
+                Sidik jari gambar 64-bit dihitung langsung di perangkat tanpa server AI berbiaya tinggi, sementara seluruh aturan retensi diuji otomatis dengan 115 pengujian unit &amp; properti.
               </p>
             </div>
 
-            {/* Inline SVG Architecture Blueprint */}
-            <div className="mt-10 overflow-hidden rounded-3xl border border-white/15 bg-[#0F355C] p-4 sm:p-6">
+            {/* Cyanotype Blueprint Sheet with Drafting Title Block */}
+            <div className="mt-8 rounded-[4px] border-2 border-[#93C5FD]/60 bg-[#0D233E] p-3 sm:p-5">
               <svg
-                viewBox="0 0 960 250"
+                viewBox="0 0 960 256"
                 className="h-auto w-full"
                 role="img"
-                aria-label="Diagram Arsitektur GaransiKu: dari PWA Pembeli Offline-First menuju Mesin Domain Verifikasi dHash dan SLA, terhubung ke ID Konstruksi SiPetruk, lalu menyuplai Dashboard Developer dan Analitik Risiko BTN"
+                aria-label="Cetak Biru Sistem GaransiKu: Lembar Kuning Pembeli dengan 9x8 dHash dan antrean offline IndexedDB mengalir ke Mesin Inti Verifikasi dan SLA berjangkar ID Konstruksi SiPetruk, meneruskan tembusan ke Lembar Merah Muda Developer dan Lembar Putih Bank BTN"
               >
                 <defs>
-                  <pattern id="arch-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+                  <pattern id="cyanotype-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M20 0H0V20" fill="none" stroke="rgba(147, 197, 253, 0.12)" strokeWidth="0.8" />
                   </pattern>
                 </defs>
-                <rect width="960" height="250" rx="16" fill="url(#arch-grid)" />
+                <rect width="960" height="256" fill="url(#cyanotype-grid)" stroke="#93C5FD" strokeWidth="2" />
 
-                {/* Node 1: Buyer PWA */}
-                <rect x="24" y="38" width="210" height="174" rx="16" fill="#134373" stroke="#5EEAD4" strokeWidth="1.5" />
-                <text x="44" y="70" fill="#5EEAD4" fontFamily="monospace" fontSize="11" fontWeight="700">
-                  LAPISAN LAPANGAN
+                {/* Node 1: Yellow Copy Buyer */}
+                <rect x="24" y="32" width="214" height="178" fill="#13335A" stroke="#FDE68A" strokeWidth="2" />
+                <rect x="24" y="32" width="214" height="26" fill="#FDE68A" />
+                <text x="36" y="49" fill="#1C1917" fontFamily="monospace" fontSize="11" fontWeight="800">
+                  LEMBAR 3 • KUNING (PWA)
                 </text>
-                <text x="44" y="95" fill="#FFFFFF" fontFamily="sans-serif" fontSize="16" fontWeight="700">
-                  PWA Pembeli MBR
+                <text x="36" y="82" fill="#FFFFFF" fontFamily="sans-serif" fontSize="15" fontWeight="700">
+                  Pegangan Pembeli MBR
                 </text>
-                <text x="44" y="122" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  • Kamera langsung & pin denah
+                <text x="36" y="108" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Kamera &amp; lakban denah
                 </text>
-                <text x="44" y="144" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  • Kanvas 9x8 dHash (64-bit)
+                <text x="36" y="130" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Kanvas 9x8 dHash 64-bit
                 </text>
-                <text x="44" y="166" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  • Antrean offline IndexedDB
+                <text x="36" y="152" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Antrean IndexedDB offline
                 </text>
-                <text x="44" y="188" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  • Kunci waktu foto capturedAt
-                </text>
-
-                {/* Connector 1 -> 2 */}
-                <path d="M234 125H308" stroke="#5EEAD4" strokeWidth="2.5" strokeDasharray="5 4" />
-                <polygon points="308,120 318,125 308,130" fill="#5EEAD4" />
-
-                {/* Node 2: Core Engine */}
-                <rect x="320" y="24" width="310" height="202" rx="18" fill="#0A223D" stroke="#93C5FD" strokeWidth="1.8" />
-                <text x="342" y="56" fill="#93C5FD" fontFamily="monospace" fontSize="11" fontWeight="700">
-                  MESIN DOMAIN MURNI (SRC/CORE)
-                </text>
-                <text x="342" y="82" fill="#FFFFFF" fontFamily="sans-serif" fontSize="17" fontWeight="700">
-                  Verifikasi, SLA & Paspor Unit
-                </text>
-                <rect x="342" y="96" width="266" height="32" rx="8" fill="rgba(13,148,136,0.25)" stroke="rgba(94,234,212,0.4)" />
-                <text x="354" y="116" fill="#5EEAD4" fontFamily="monospace" fontSize="12" fontWeight="700">
-                  Jangkar: ID Konstruksi SiPetruk
-                </text>
-                <text x="342" y="152" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
-                  • Jarak Hamming 64-bit (ambang duplikat 85%)
-                </text>
-                <text x="342" y="174" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
-                  • Kalkulasi SLA P1 (3h), P2 (7h), P3 (14h)
-                </text>
-                <text x="342" y="196" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
-                  • State machine penutupan dua arah
+                <text x="36" y="174" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Kunci jam foto capturedAt
                 </text>
 
-                {/* Connectors 2 -> 3A & 3B */}
-                <path d="M630 85H704" stroke="#93C5FD" strokeWidth="2.2" />
-                <polygon points="704,80 714,85 704,90" fill="#93C5FD" />
-                <path d="M630 168H704" stroke="#FCD34D" strokeWidth="2.2" />
-                <polygon points="704,163 714,168 704,173" fill="#FCD34D" />
+                {/* Arrow 1 -> 2 */}
+                <path d="M238 122H312" stroke="#FDE68A" strokeWidth="2" strokeDasharray="6 4" />
+                <polygon points="312,117 322,122 312,127" fill="#FDE68A" />
 
-                {/* Node 3A: Developer */}
-                <rect x="716" y="30" width="220" height="92" rx="14" fill="#134373" stroke="rgba(255,255,255,0.28)" />
-                <text x="734" y="56" fill="#93C5FD" fontFamily="monospace" fontSize="11" fontWeight="700">
-                  MITRA PENGEMBANG
+                {/* Node 2: Pure Domain Core */}
+                <rect x="324" y="22" width="308" height="198" fill="#09192E" stroke="#93C5FD" strokeWidth="2" />
+                <rect x="324" y="22" width="308" height="26" fill="#93C5FD" />
+                <text x="338" y="39" fill="#09192E" fontFamily="monospace" fontSize="11" fontWeight="800">
+                  MESIN KARBON TEMBUSAN (SRC/CORE)
                 </text>
-                <text x="734" y="78" fill="#FFFFFF" fontFamily="sans-serif" fontSize="15" fontWeight="700">
-                  Dashboard SLA Developer
+                <text x="338" y="74" fill="#FFFFFF" fontFamily="sans-serif" fontSize="16" fontWeight="700">
+                  Verifikasi Bukti &amp; Arloji SLA
                 </text>
-                <text x="734" y="100" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  Penugasan tukang & bukti After
+                <rect x="338" y="88" width="280" height="30" fill="#13335A" stroke="#5EEAD4" strokeWidth="1.2" />
+                <text x="350" y="107" fill="#5EEAD4" fontFamily="monospace" fontSize="11.5" fontWeight="700">
+                  JANGKAR: ID KONSTRUKSI SiPETRUK
+                </text>
+                <text x="338" y="142" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Jarak Hamming 64-bit (&gt;=85% duplikat)
+                </text>
+                <text x="338" y="164" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + SLA P1 (3h), P2 (7h), P3 (14h)
+                </text>
+                <text x="338" y="186" fill="#E2E8F0" fontFamily="monospace" fontSize="11.5">
+                  + Kunci paraf selesai dua arah
                 </text>
 
-                {/* Node 3B: BTN */}
-                <rect x="716" y="134" width="220" height="92" rx="14" fill="#134373" stroke="#FCD34D" strokeWidth="1.4" />
-                <text x="734" y="160" fill="#FCD34D" fontFamily="monospace" fontSize="11" fontWeight="700">
-                  BANK PENYALUR KPR
+                {/* Arrows 2 -> 3A & 3B */}
+                <path d="M632 80H706" stroke="#FADCE4" strokeWidth="2" />
+                <polygon points="706,75 716,80 706,85" fill="#FADCE4" />
+                <path d="M632 168H706" stroke="#FFFFFF" strokeWidth="2" />
+                <polygon points="706,163 716,168 706,173" fill="#FFFFFF" />
+
+                {/* Node 3A: Pink Copy Developer */}
+                <rect x="718" y="28" width="218" height="90" fill="#13335A" stroke="#FADCE4" strokeWidth="2" />
+                <rect x="718" y="28" width="218" height="24" fill="#FADCE4" />
+                <text x="730" y="44" fill="#881337" fontFamily="monospace" fontSize="10.5" fontWeight="800">
+                  LEMBAR 2 • MERAH MUDA
                 </text>
-                <text x="734" y="182" fill="#FFFFFF" fontFamily="sans-serif" fontSize="15" fontWeight="700">
-                  Analitik Agunan & Retensi BTN
+                <text x="730" y="74" fill="#FFFFFF" fontFamily="sans-serif" fontSize="14.5" fontWeight="700">
+                  SPK Tukang Pengembang
                 </text>
-                <text x="734" y="204" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
-                  Skor 0-100, Early Warning & KYG
+                <text x="730" y="96" fill="#CBD5E1" fontFamily="monospace" fontSize="11">
+                  Jadwal kerja &amp; foto After
+                </text>
+
+                {/* Node 3B: White Original BTN */}
+                <rect x="718" y="132" width="218" height="90" fill="#13335A" stroke="#FCFBF8" strokeWidth="2" />
+                <rect x="718" y="132" width="218" height="24" fill="#FCFBF8" />
+                <text x="730" y="148" fill="#14284B" fontFamily="monospace" fontSize="10.5" fontWeight="800">
+                  LEMBAR 1 • PUTIH ASLI
+                </text>
+                <text x="730" y="178" fill="#FFFFFF" fontFamily="sans-serif" fontSize="14.5" fontWeight="700">
+                  Arsip Agunan Bank BTN
+                </text>
+                <text x="730" y="200" fill="#CBD5E1" fontFamily="monospace" fontSize="11">
+                  Skor 0-100, Retensi &amp; KYG
+                </text>
+
+                {/* Blueprint Title Block Footer */}
+                <line x1="0" y1="234" x2="960" y2="234" stroke="#93C5FD" strokeWidth="1" />
+                <text x="18" y="249" fill="#BAE6FD" fontFamily="monospace" fontSize="10">
+                  GAMBAR KERJA: ARSITEKTUR RANGKAP TIGA GARANSIKU  |  UJI OTOMATIS: 115 VITEST &amp; 10 INVARIANTS
                 </text>
               </svg>
-            </div>
-
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#5EEAD4]">64-bit Perceptual dHash</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Deteksi Foto Daur Ulang</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Mencegah oknum memakai ulang foto perbaikan unit lain atau laporan ganda. Kemiripan visual dihitung per bit secara transparan dan dapat diperiksa berdampingan.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#93C5FD]">Anti-Hangus Masa Retensi</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Validasi Waktu Ambil Foto</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Jika warga memotret kerusakan pada hari ke-99 saat sinyal mati dan baru tersinkron pada hari ke-101, sistem tetap mengesahkan klaim berdasarkan waktu potret asli.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#FCD34D]">Aspek Keberlanjutan</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Cegah Bongkar-Muat Limbah</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Menutup rembesan pipa atau bocor atap dalam 3-7 hari pertama mencegah pelapukan rangka dan pembongkaran dinding masif yang menghasilkan puing konstruksi.
-                </p>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 5: SIMULATOR TRANSPARAN HITUNGAN DAMPAK (Slide 7 Formula) */}
-        <section id="simulasi-dampak" className="scroll-mt-20 py-16 sm:py-20">
+        {/* SECTION 04: KERTAS KERJA RAB & DAMPAK EKONOMI (N x p x k x e) */}
+        <section id="simulasi-dampak" className="scroll-mt-20 py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-3xl">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-                  04 • Transparansi Model Dampak & Skalabilitas
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
-                  Kalkulator skenario biaya kerusakan lanjutan yang dapat dihindari.
+                <span
+                  className="masking-tape inline-block px-3 py-1 font-mono text-[11px] font-extrabold uppercase"
+                  style={{ transform: 'rotate(-0.8deg)' }}
+                >
+                  BAB 04 • KERTAS KERJA ESTIMASI DAMPAK
+                </span>
+                <h2 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[34px]">
+                  Lembar hitung potensi biaya kerusakan lanjutan yang dapat dicegah.
                 </h2>
               </div>
-              <span className="rounded-full border border-amber-700/25 bg-amber-500/12 px-3.5 py-1.5 text-[12px] font-bold text-[#9A4400]">
-                Label Kejujuran Data: Estimasi Hipotetis Berbasis Asumsi Terbuka
+              <span className="rubber-stamp bg-[#FFEDD5] text-[11px] text-[#9A3412]">
+                LABEL KEJUJURAN: ESTIMASI HIPOTETIS
               </span>
             </div>
 
-            <div className="card-swift mt-8 p-5 sm:p-8">
-              {/* Preset Scenario Buttons */}
-              <div role="group" aria-label="Pilih skenario skala unit" className="flex flex-wrap gap-2">
-                {SCENARIO_PRESETS.map((preset) => {
-                  const active = activePresetId === preset.id
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => applyPreset(preset)}
-                      className={`min-h-11 px-4 py-2.5 text-[13px] font-bold ${
-                        active ? 'btn-swift-primary' : 'btn-swift-tinted'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  )
-                })}
+            <div className="ncr-sheet-white mt-7 p-5 shadow-[4px_4px_0_rgba(28,25,23,0.18)] sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1C1917] pb-4">
+                <span className="flex items-center gap-2 font-mono text-[12px] font-extrabold text-[#14284B]">
+                  <FileSpreadsheet size={17} aria-hidden="true" />
+                  FORMULIR SIMULASI SENSITIVITAS (N × p × k × e)
+                </span>
+                <div role="group" aria-label="Pilih skenario skala unit" className="flex flex-wrap gap-2">
+                  {SCENARIO_PRESETS.map((preset) => {
+                    const active = activePresetId === preset.id
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => applyPreset(preset)}
+                        className={`min-h-11 px-3.5 py-2 text-[12.5px] font-extrabold ${
+                          active ? 'btn-swift-primary' : 'btn-swift-tinted'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
-              <div className="mt-7 grid gap-8 lg:grid-cols-12">
-                {/* Sliders */}
-                <div className="space-y-5 lg:col-span-7">
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+              <div className="mt-6 grid gap-7 lg:grid-cols-12">
+                <div className="space-y-4 lg:col-span-7">
+                  <div className="rounded-[3px] border border-[#1C1917]/35 bg-white p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <label htmlFor="input-units" className="text-[14px] font-bold text-ink-primary">
+                      <label htmlFor="input-units" className="text-[13.5px] font-extrabold text-ink-primary">
                         N: Jumlah unit rumah subsidi dalam cakupan
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[15px] font-extrabold text-[#14284B] tabular-nums">
                         {`${intFmt.format(unitsCount)} unit`}
                       </span>
                     </div>
@@ -894,19 +920,16 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setUnitsCount(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-2.5 h-2 w-full accent-[#14284B]"
                     />
-                    <p className="mt-1 text-[12px] text-ink-secondary">
-                      Dari skala pilot 50-100 unit hingga rekor realisasi FLPP 2025 (278.868 unit).
-                    </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-[3px] border border-[#1C1917]/35 bg-white p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <label htmlFor="input-defect-rate" className="text-[14px] font-bold text-ink-primary">
+                      <label htmlFor="input-defect-rate" className="text-[13.5px] font-extrabold text-ink-primary">
                         p: Asumsi persentase unit mengalami cacat masa retensi
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[15px] font-extrabold text-[#14284B] tabular-nums">
                         {`${defectRatePct}%`}
                       </span>
                     </div>
@@ -921,19 +944,16 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setDefectRatePct(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-2.5 h-2 w-full accent-[#14284B]"
                     />
-                    <p className="mt-1 text-[12px] text-ink-secondary">
-                      Parameter hipotetis yang akan divalidasi langsung pada proyek pilot bulan ke-3 s.d. ke-5.
-                    </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-[3px] border border-[#1C1917]/35 bg-white p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <label htmlFor="input-saved-cost" className="text-[14px] font-bold text-ink-primary">
-                        k: Selisih biaya jika kerusakan dibiarkan merembet dibanding perbaikan dini
+                      <label htmlFor="input-saved-cost" className="text-[13.5px] font-extrabold text-ink-primary">
+                        k: Selisih biaya jika rusak merembet dibanding perbaikan dini
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[15px] font-extrabold text-[#14284B] tabular-nums">
                         {rupiahFmt.format(savedPerUnitRp)}
                       </span>
                     </div>
@@ -948,19 +968,16 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setSavedPerUnitRp(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-2.5 h-2 w-full accent-[#14284B]"
                     />
-                    <p className="mt-1 text-[12px] text-ink-secondary">
-                      Estimasi penghematan bongkar plafon/dinding/keramik per unit bila ditangani pada gejala awal.
-                    </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-[3px] border border-[#1C1917]/35 bg-white p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <label htmlFor="input-effectiveness" className="text-[14px] font-bold text-ink-primary">
-                        e: Rasio cacat tertangani tuntas lebih dini berkat SLA & retensi
+                      <label htmlFor="input-effectiveness" className="text-[13.5px] font-extrabold text-ink-primary">
+                        e: Rasio cacat tertangani tuntas lebih dini berkat SLA &amp; retensi
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[15px] font-extrabold text-[#14284B] tabular-nums">
                         {`${earlyResolutionPct}%`}
                       </span>
                     </div>
@@ -975,298 +992,253 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setEarlyResolutionPct(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-2.5 h-2 w-full accent-[#14284B]"
                     />
                   </div>
                 </div>
 
-                {/* Output Summary Card */}
-                <div className="flex flex-col justify-between rounded-3xl bg-[#0F3D6E] p-6 text-white lg:col-span-5">
+                {/* Accounting Ledger Total Box */}
+                <div className="flex flex-col justify-between rounded-[4px] border-2 border-[#1C1917] bg-[#FFFBEB] p-5 lg:col-span-5">
                   <div>
-                    <div className="flex items-center gap-2 text-[#5EEAD4]">
-                      <Calculator size={18} aria-hidden="true" />
-                      <span className="font-mono text-[12px] font-bold uppercase">
-                        Rumus: N × p × k × e
+                    <div className="flex items-center justify-between border-b-2 border-[#1C1917] pb-2.5">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-[#14284B]">
+                        <Calculator size={16} aria-hidden="true" />
+                        REKAPITULASI SIMULASI
                       </span>
+                      <span className="font-mono text-[10px] font-bold text-[#78350F]">PER TAHUN</span>
                     </div>
 
-                    <p className="mt-4 text-[13px] font-medium text-white/80">
-                      Potensi biaya renovasi berat penghuni & kerusakan aset yang dicegah per tahun (estimasi hipotetis):
+                    <p className="mt-4 text-[13px] font-semibold text-ink-secondary">
+                      Estimasi biaya renovasi berat penghuni &amp; kerusakan aset yang terhindarkan:
                     </p>
-                    <p className="mt-1.5 text-[32px] leading-tight font-extrabold tracking-tight text-white tabular-nums sm:text-[38px]">
+                    <p className="mt-1 font-mono text-[28px] leading-tight font-extrabold tracking-tight text-[#0F5D4E] tabular-nums sm:text-[32px]">
                       {rupiahFmt.format(avoidedCostRp)}
                     </p>
 
-                    <dl className="mt-6 space-y-3 border-t border-white/15 pt-5 text-[14px]">
-                      <div className="flex items-center justify-between gap-2">
-                        <dt className="text-white/80">Unit terdampak cacat awal</dt>
-                        <dd className="font-mono font-bold tabular-nums">{`${intFmt.format(affectedUnits)} unit`}</dd>
+                    <dl className="mt-5 divide-y divide-[#1C1917]/20 border-y border-[#1C1917] font-mono text-[12.5px]">
+                      <div className="flex items-center justify-between py-2.5">
+                        <dt className="text-ink-secondary">Unit mengalami cacat awal</dt>
+                        <dd className="font-extrabold text-ink-primary tabular-nums">{`${intFmt.format(affectedUnits)} unit`}</dd>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <dt className="text-white/80">Unit tuntas sebelum merembet</dt>
-                        <dd className="font-mono font-bold text-[#5EEAD4] tabular-nums">
-                          {`${intFmt.format(earlyHandledUnits)} unit`}
-                        </dd>
+                      <div className="flex items-center justify-between py-2.5">
+                        <dt className="text-ink-secondary">Unit tuntas sebelum merembet</dt>
+                        <dd className="font-extrabold text-[#0F5D4E] tabular-nums">{`${intFmt.format(earlyHandledUnits)} unit`}</dd>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <dt className="text-white/80">Estimasi limbah puing tercegah</dt>
-                        <dd className="font-mono font-bold tabular-nums">{`~${avoidedDebrisTons} ton`}</dd>
+                      <div className="flex items-center justify-between py-2.5">
+                        <dt className="text-ink-secondary">Limbah puing bongkaran dicegah</dt>
+                        <dd className="font-extrabold text-ink-primary tabular-nums">{`~${avoidedDebrisTons} ton`}</dd>
                       </div>
                     </dl>
                   </div>
 
-                  <div className="mt-6 rounded-2xl bg-white/10 p-4 text-[13px] leading-relaxed text-white/90">
-                    <strong className="text-white">Model Bisnis B2B2C:</strong> Modul berlangganan proyek terintegrasi dalam skema PKS Developer-BTN, menjaga kualitas kolateral KPR BTN sekaligus memperlancar verifikasi pencairan retensi pengembang.
-                  </div>
+                  <p className="mt-4 text-[12.5px] leading-relaxed text-ink-secondary">
+                    <strong className="text-ink-primary">Skema B2B2C:</strong> Terintegrasi dalam PKS Developer-BTN sehingga pengembang bermargin tipis terdorong patuh demi kelancaran pencairan dana retensi.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 6: PINTU MASUK RUANG SIMULASI JURI 3 PERAN + REKAYASA SKENARIO */}
+        {/* SECTION 05: PINTU SIMULASI 3 LEMBAR TEMBUSAN KARBON */}
         <section
           id="ruang-simulasi"
-          className="scroll-mt-20 border-t border-slate-900/8 bg-gradient-to-b from-white to-[#F2F2F7] py-16 sm:py-20"
+          className="scroll-mt-20 border-t-2 border-[#1C1917] bg-[#DBD3C3] py-14 sm:py-18"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                05 • Workspace Simulasi Interaktif 3 Peran
-              </p>
-              <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
-                Uji langsung seluruh siklus sistem lengkap dengan rekayasa waktu dan kondisi lapangan.
+              <span
+                className="masking-tape inline-block px-3 py-1 font-mono text-[11px] font-extrabold uppercase"
+                style={{ transform: 'rotate(1deg)' }}
+              >
+                BAB 05 • BUKA BERKAS TEMBUSAN SIMULASI
+              </span>
+              <h2 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[35px]">
+                Tiga lembar warna kertas, satu sumber kebenaran yang saling menembus.
               </h2>
-              <p className="mt-3 text-[16px] leading-relaxed text-ink-secondary">
-                Ketiga tampilan di bawah terhubung ke satu mesin state yang sama secara langsung. Laporan yang Anda kirim sebagai Pembeli otomatis muncul di antrean Developer dan memperbarui Skor Risiko di Bank BTN.
+              <p className="mt-2.5 text-[15.5px] leading-relaxed text-ink-secondary">
+                Sebagaimana kertas karbon NCR, apa pun yang diketik atau ditempel pada satu lembar langsung tercetak di kedua lembar lainnya lengkap dengan alat rekayasa simulasi juri.
               </p>
             </div>
 
-            {/* 4 Simulation Engineering Features Strip */}
-            <div className="mt-8 rounded-2xl border border-slate-900/10 bg-[#F8FAFC] p-5">
-              <p className="text-[13px] font-extrabold tracking-wide text-[#0F3D6E] uppercase">
-                Panel Rekayasa Simulasi Juri yang Tersedia di Dalam Workspace:
-              </p>
-              <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F3D6E]/10 text-[#0F3D6E]">
-                    <FastForward size={18} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[14px] font-bold text-ink-primary">Rekayasa Lompatan Waktu</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-ink-secondary">
-                      Majukan +7 atau +30 hari untuk menguji perubahan warna retensi dan pelanggaran SLA otomatis.
-                    </p>
-                  </div>
+            {/* 4 Simulation Engineering Features */}
+            <div className="mt-6 grid gap-3 rounded-[4px] border-2 border-[#1C1917] bg-[#FCFBF8] p-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-start gap-2.5">
+                <FastForward size={18} className="mt-0.5 shrink-0 text-[#14284B]" aria-hidden="true" />
+                <div>
+                  <p className="font-mono text-[12px] font-extrabold text-ink-primary uppercase">Lompatan Tanggal</p>
+                  <p className="text-[12px] text-ink-secondary">Majukan +7 / +30 hari untuk menguji batas SLA dan habisnya masa retensi.</p>
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600/12 text-[#C81E3A]">
-                    <CopyCheck size={18} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[14px] font-bold text-ink-primary">Injeksi Foto Duplikat 94%</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-ink-secondary">
-                      Simulasikan unggahan foto daur ulang yang memicu peringatan kemiripan #GK-2026-0089.
-                    </p>
-                  </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <CopyCheck size={18} className="mt-0.5 shrink-0 text-[#991B1B]" aria-hidden="true" />
+                <div>
+                  <p className="font-mono text-[12px] font-extrabold text-ink-primary uppercase">Uji Duplikat 94%</p>
+                  <p className="text-[12px] text-ink-secondary">Picu stempel peringatan merah untuk bukti foto daur ulang #GK-2026-0089.</p>
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700/12 text-[#0B6E66]">
-                    <WifiOff size={18} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[14px] font-bold text-ink-primary">Mode Offline Klaster</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-ink-secondary">
-                      Matikan sinyal untuk melihat laporan masuk ke antrean perangkat dan tersinkron saat kembali online.
-                    </p>
-                  </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <WifiOff size={18} className="mt-0.5 shrink-0 text-[#0F5D4E]" aria-hidden="true" />
+                <div>
+                  <p className="font-mono text-[12px] font-extrabold text-ink-primary uppercase">Mode Susah Sinyal</p>
+                  <p className="text-[12px] text-ink-secondary">Uji antrean laporan lokal di HP penghuni dan sinkronisasi otomatis.</p>
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900/8 text-ink-primary">
-                    <RotateCcw size={18} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[14px] font-bold text-ink-primary">Reset State Seketika</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-ink-secondary">
-                      Kembalikan seluruh unit, jam simulasi, dan skor developer ke data awal kapan saja.
-                    </p>
-                  </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <RotateCcw size={18} className="mt-0.5 shrink-0 text-ink-primary" aria-hidden="true" />
+                <div>
+                  <p className="font-mono text-[12px] font-extrabold text-ink-primary uppercase">Reset Berkas</p>
+                  <p className="text-[12px] text-ink-secondary">Pulihkan seluruh lembar BAST dan jam simulasi ke kondisi awal.</p>
                 </div>
               </div>
             </div>
 
-            {/* 3 Role Launch Cards (Varied Hierarchy: Featured Buyer + 2 Desktop Consoles) */}
-            <div className="mt-8 grid gap-6 lg:grid-cols-12">
-              {/* Role 1: Pembeli MBR */}
-              <article className="card-swift flex flex-col justify-between border-2 border-[#0B6E66]/25 p-6 lg:col-span-5">
+            {/* 3 Physical Carbon Copy Role Sheets */}
+            <div className="mt-8 grid gap-6 lg:grid-cols-3">
+              {/* Sheet 3: YELLOW BUYER */}
+              <article className="ncr-sheet-yellow flex flex-col justify-between overflow-hidden shadow-[4px_4px_0_#78350F]">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B6E66] text-white">
-                      <Smartphone size={22} aria-hidden="true" />
+                  <div className="flex items-center justify-between border-b-2 border-[#78350F] bg-[#FDE68A] px-5 py-3">
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-[#78350F]">
+                      <Smartphone size={15} aria-hidden="true" />
+                      LEMBAR 3 • KUNING
                     </span>
-                    <span className="rounded-full bg-teal-900/10 px-3 py-1 font-mono text-[12px] font-bold text-[#0B6E66] tabular-nums">
-                      {`Sisa ${warranty.remainingDays}/${warranty.retentionDays} Hari Retensi`}
+                    <span className="font-mono text-[11px] font-extrabold text-[#1C1917] tabular-nums">
+                      {`SISA ${warranty.remainingDays} HARI`}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 text-[22px] font-extrabold text-ink-primary">
-                    1. Portal Pembeli MBR (PWA Mobile)
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-                    Antarmuka warga penerima rumah subsidi: cek Kartu Paspor SiPetruk, ketuk pin cacat di Denah Tipe 36/60, kirim laporan 3 langkah dengan pemindaian keaslian foto, dan konfirmasi hasil kerja tukang.
-                  </p>
-
-                  <ul className="mt-4 space-y-2 text-[13px] font-medium text-ink-primary">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="shrink-0 text-[#0B6E66]" aria-hidden="true" />
-                      <span>{`Unit aktif: ${activeUnit.sipetrukId} (${activeUnit.projectName})`}</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="shrink-0 text-[#0B6E66]" aria-hidden="true" />
-                      <span className="tabular-nums">
-                        {`${awaitingBuyerTotal} tiket siap diuji pada slider Sebelum/Sesudah`}
-                      </span>
-                    </li>
-                  </ul>
+                  <div className="p-5">
+                    <h3 className="text-[21px] font-extrabold text-ink-primary">
+                      1. Berkas Pembeli MBR (PWA)
+                    </h3>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Pegangan warga pemilik rumah: periksa sertifikat BAST bermaterai, tempel lakban cacat di denah Tipe 36/60, kirim foto 3 langkah, dan paraf hasil perbaikan tukang.
+                    </p>
+                    <p className="perforated-top mt-4 pt-3 font-mono text-[11.5px] font-bold text-[#78350F] tabular-nums">
+                      {`UNIT AKTIF: ${activeUnit.sipetrukId} • ${awaitingBuyerTotal} MENUNGGU PARAF`}
+                    </p>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onEnterSimulation('BUYER')}
-                  className="btn-swift-accent mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-5 text-[15px] font-bold"
-                >
-                  <Home size={18} aria-hidden="true" />
-                  <span>Masuk sebagai Pembeli MBR</span>
-                </button>
+                <div className="p-5 pt-0">
+                  <button
+                    type="button"
+                    onClick={() => onEnterSimulation('BUYER')}
+                    className="btn-swift-accent flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-extrabold"
+                  >
+                    <span>Buka Lembar Kuning (Pembeli)</span>
+                  </button>
+                </div>
               </article>
 
-              {/* Roles 2 & 3 Stacked / Side-by-Side */}
-              <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
-                {/* Role 2: Developer Mitra */}
-                <article className="card-swift flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F3D6E] text-white">
-                        <HardHat size={22} aria-hidden="true" />
-                      </span>
-                      <span
-                        className="rounded-full px-3 py-1 font-mono text-[12px] font-bold tabular-nums"
-                        style={{ color: '#D70015', background: 'rgba(255, 59, 48, 0.12)' }}
-                      >
-                        {`${openCriticalTotal} P1 Kritis Terbuka`}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-[20px] font-extrabold text-ink-primary">
-                      2. Dashboard Developer Mitra
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-                      Meja kerja operasional pengembang: pantau antrean SLA lintas blok, tugaskan tukang lapangan, unggah bukti perbaikan After, dan cek syarat pencairan dana retensi.
-                    </p>
-
-                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-[12px]">
-                      <div>
-                        <dt className="text-ink-secondary">Total Tiket Sistem</dt>
-                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-ink-primary tabular-nums">
-                          {state.tickets.length}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-ink-secondary">Developer Sampel</dt>
-                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-ink-primary tabular-nums">
-                          {state.developers.length}
-                        </dd>
-                      </div>
-                    </dl>
+              {/* Sheet 2: PINK DEVELOPER */}
+              <article className="ncr-sheet-pink flex flex-col justify-between overflow-hidden shadow-[4px_4px_0_#881337]">
+                <div>
+                  <div className="flex items-center justify-between border-b-2 border-[#881337] bg-[#FADCE4] px-5 py-3">
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-[#881337]">
+                      <HardHat size={15} aria-hidden="true" />
+                      LEMBAR 2 • MERAH MUDA
+                    </span>
+                    <span className="font-mono text-[11px] font-extrabold text-[#991B1B] tabular-nums">
+                      {`${openCriticalTotal} P1 KRITIS`}
+                    </span>
                   </div>
 
+                  <div className="p-5">
+                    <h3 className="text-[21px] font-extrabold text-ink-primary">
+                      2. Berkas Developer Mitra
+                    </h3>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Tembusan perintah kerja pengembang: kelola daftar cacat lintas blok, terbitkan SPK tukang lapangan, tempel foto selesai perbaikan, dan pantau syarat cair retensi.
+                    </p>
+                    <p className="perforated-top mt-4 pt-3 font-mono text-[11.5px] font-bold text-[#881337] tabular-nums">
+                      {`TOTAL TIKET: ${state.tickets.length} • ${state.developers.length} PENGEMBANG MITRA`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 pt-0">
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('DEVELOPER')}
-                    className="btn-swift-primary mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-bold"
+                    className="btn-swift-primary flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-extrabold"
                   >
-                    <Building2 size={18} aria-hidden="true" />
-                    <span>Masuk sebagai Developer</span>
+                    <span>Buka Lembar Merah Muda (Developer)</span>
                   </button>
-                </article>
+                </div>
+              </article>
 
-                {/* Role 3: Eksekutif BTN */}
-                <article className="card-swift flex flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-600 text-white">
-                        <Landmark size={22} aria-hidden="true" />
-                      </span>
-                      <span className="rounded-full bg-amber-500/14 px-3 py-1 font-mono text-[12px] font-bold text-[#B25000] tabular-nums">
-                        {`${earlyWarnings.length} Peringatan Dini`}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-[20px] font-extrabold text-ink-primary">
-                      3. Dashboard Risiko & Agunan BTN
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-                      Konsol eksekutif perbankan: pantau Early Warning lonjakan cacat struktural, peta mutu proyek per Kanwil, dan Skor Mutu Developer untuk keputusan pelepasan retensi & KYG.
-                    </p>
-
-                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-[12px]">
-                      <div>
-                        <dt className="text-ink-secondary">Siap Lepas Retensi</dt>
-                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-[#007A3D] tabular-nums">
-                          {`${scorecards.filter((s) => s.retentionReleaseEligible).length} dari ${scorecards.length}`}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-ink-secondary">Unit Terpantau</dt>
-                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-ink-primary tabular-nums">
-                          {state.units.length}
-                        </dd>
-                      </div>
-                    </dl>
+              {/* Sheet 1: WHITE BANK BTN */}
+              <article className="ncr-sheet-white flex flex-col justify-between overflow-hidden shadow-[4px_4px_0_#1C1917]">
+                <div>
+                  <div className="flex items-center justify-between border-b-2 border-[#1C1917] bg-[#EFECE4] px-5 py-3">
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-[#14284B]">
+                      <Landmark size={15} aria-hidden="true" />
+                      LEMBAR 1 • PUTIH ASLI
+                    </span>
+                    <span className="font-mono text-[11px] font-extrabold text-[#9A3412] tabular-nums">
+                      {`${earlyWarnings.length} SINYAL AUDIT`}
+                    </span>
                   </div>
 
+                  <div className="p-5">
+                    <h3 className="text-[21px] font-extrabold text-ink-primary">
+                      3. Berkas Asli Bank BTN
+                    </h3>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">
+                      Arsip induk bank penyalur KPR: pantau memo peringatan dini agunan, buku skor mutu pengembang (0-100), dan rekomendasi pelepasan retensi 5% serta kuota KYG.
+                    </p>
+                    <p className="perforated-top mt-4 pt-3 font-mono text-[11.5px] font-bold text-[#0F5D4E] tabular-nums">
+                      {`LAYAK CAIR RETENSI: ${scorecards.filter((s) => s.retentionReleaseEligible).length} DARI ${scorecards.length} MITRA`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 pt-0">
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('BTN')}
-                    className="btn-swift-primary mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-bold"
+                    className="btn-swift-primary flex min-h-12 w-full items-center justify-center gap-2 px-4 text-[14px] font-extrabold"
                   >
-                    <Layers size={18} aria-hidden="true" />
-                    <span>Masuk sebagai Analis BTN</span>
+                    <span>Buka Lembar Putih Asli (Bank BTN)</span>
                   </button>
-                </article>
-              </div>
+                </div>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* SECTION 7: PRODUCT-SPECIFIC FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t border-slate-900/8 bg-white py-16 sm:py-20">
+        {/* SECTION 06: LAMPIRAN PASAL TANYA JAWAB (FAQ) */}
+        <section id="faq" className="scroll-mt-20 border-t-2 border-[#1C1917] bg-[#FCFBF8] py-14 sm:py-18">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-              06 • Tanya Jawab Regulasi, Bisnis & Teknis
-            </p>
-            <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[34px]">
-              Pertanyaan krusial seputar implementasi GaransiKu.
+            <span
+              className="masking-tape inline-block px-3 py-1 font-mono text-[11px] font-extrabold uppercase"
+              style={{ transform: 'rotate(-0.6deg)' }}
+            >
+              BAB 06 • LAMPIRAN PENJELASAN KONTRAK &amp; SISTEM
+            </span>
+            <h2 className="mt-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[32px]">
+              Pasal tanya jawab seputar penerapan GaransiKu.
             </h2>
 
-            <div className="mt-8 space-y-3">
+            <div className="mt-7 divide-y-2 divide-[#1C1917] border-2 border-[#1C1917] bg-white">
               {FAQ_ITEMS.map((item) => (
-                <details
-                  key={item.q}
-                  className="group rounded-2xl border border-slate-900/10 bg-[#F8FAFC] px-5 py-4 open:bg-white open:shadow-sm"
-                >
-                  <summary className="flex min-h-11 list-none items-center justify-between gap-4 text-[16px] font-bold text-ink-primary">
-                    <span>{item.q}</span>
+                <details key={item.clause} className="group px-5 py-4 open:bg-[#FFFDF4]">
+                  <summary className="flex min-h-11 list-none items-center justify-between gap-4 text-[15.5px] font-extrabold text-ink-primary">
+                    <span className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded-[2px] border border-[#1C1917] bg-[#EFECE4] px-2 py-0.5 font-mono text-[10.5px] font-extrabold text-[#14284B]">
+                        {item.clause}
+                      </span>
+                      <span>{item.q}</span>
+                    </span>
                     <ChevronDown
                       size={20}
                       aria-hidden="true"
                       className="shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
                     />
                   </summary>
-                  <p className="mt-3 border-t border-slate-900/8 pt-3 text-[14px] leading-relaxed text-ink-secondary">
+                  <p className="perforated-top mt-3 pt-3 text-[14px] leading-relaxed text-ink-secondary">
                     {item.a}
                   </p>
                 </details>
@@ -1276,48 +1248,50 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
         </section>
       </main>
 
-      {/* Footer Landmark */}
-      <footer className="border-t border-slate-900/10 bg-[#0F172A] py-12 text-slate-300">
+      {/* Archival Dossier Footer */}
+      <footer className="border-t-2 border-[#1C1917] bg-[#1C1917] py-10 text-[#E7E5E4]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div>
-              <p className="text-[18px] font-extrabold text-white">GaransiKu</p>
-              <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-300">
-                Purwarupa fungsional untuk kompetisi <strong className="text-white">BTN Housingpreneur Batch 3 (2026)</strong>, Kelompok Mahasiswa, Kategori Housing Innovation. Seluruh nama pengembang dan tiket di dalam ruang simulasi adalah data simulasi pilot.
+              <p className="font-mono text-[16px] font-extrabold text-[#FDE68A]">
+                GARANSIKU • BERKAS BAST RANGKAP TIGA DIGITAL
+              </p>
+              <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-[#D6D3D1]">
+                Karya purwarupa fungsional untuk kompetisi <strong className="text-white">BTN Housingpreneur Batch 3 (2026)</strong>, Kelompok Mahasiswa, Kategori Housing Innovation. Nama perusahaan dan tiket di dalam simulasi merupakan data simulasi pilot.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => onEnterSimulation('BUYER')}
-                className="pressable min-h-11 rounded-xl bg-white/10 px-4 py-2 text-[13px] font-bold text-white hover:bg-white/18"
+                className="pressable min-h-11 rounded-[3px] border border-[#FDE68A] bg-[#FDE68A] px-3.5 py-2 font-mono text-[12px] font-extrabold text-[#1C1917]"
               >
-                Simulasi Pembeli
+                Lembar Kuning (Pembeli)
               </button>
               <button
                 type="button"
                 onClick={() => onEnterSimulation('DEVELOPER')}
-                className="pressable min-h-11 rounded-xl bg-white/10 px-4 py-2 text-[13px] font-bold text-white hover:bg-white/18"
+                className="pressable min-h-11 rounded-[3px] border border-[#FADCE4] bg-[#FADCE4] px-3.5 py-2 font-mono text-[12px] font-extrabold text-[#1C1917]"
               >
-                Simulasi Developer
+                Lembar Pink (Developer)
               </button>
               <button
                 type="button"
                 onClick={() => onEnterSimulation('BTN')}
-                className="pressable min-h-11 rounded-xl bg-[#0E7C72] px-4 py-2 text-[13px] font-bold text-white hover:brightness-110"
+                className="pressable min-h-11 rounded-[3px] border border-white bg-[#FCFBF8] px-3.5 py-2 font-mono text-[12px] font-extrabold text-[#1C1917]"
               >
-                Simulasi Bank BTN
+                Lembar Putih (Bank BTN)
               </button>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[12px] text-slate-400">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 font-mono text-[11.5px] text-[#A8A29E]">
             <span className="flex items-center gap-1.5">
               <Clock size={14} aria-hidden="true" />
-              Sumber data makro: BPS Statistik Perumahan 2026 & Realisasi FLPP BP Tapera 2025.
+              SUMBER DATA MAKRO: BPS STATISTIK PERUMAHAN 2026 &amp; REALISASI FLPP BP TAPERA 2025
             </span>
-            <span>Melengkapi ekosistem SiPetruk, Aku Huni, dan BENAR-PKP.</span>
+            <span>MELENGKAPI SIPETRUK • AKU HUNI • BENAR-PKP</span>
           </div>
         </div>
       </footer>
