@@ -17,8 +17,48 @@ interface Props {
   onEvent: (event: AppEvent) => void
   onBackToLanding: () => void
   children: ReactNode
-  /** Buyer role frames its own `<main>` inside a mobile viewport container. */
   buyerSelfMain?: boolean
+}
+
+const ROLE_COPY_THEME: Record<
+  Role,
+  {
+    deskBg: string
+    tabBg: string
+    tabActiveBg: string
+    tabBorder: string
+    tabInk: string
+    copyCode: string
+    label: string
+  }
+> = {
+  BUYER: {
+    deskBg: 'bg-[#E5DEC9]',
+    tabBg: 'bg-[#FEF9E7]',
+    tabActiveBg: 'bg-[#FDE68A]',
+    tabBorder: 'border-[#78350F]',
+    tabInk: 'text-[#1C1917]',
+    copyCode: 'LEMBAR 3 KUNING',
+    label: 'Pembeli MBR',
+  },
+  DEVELOPER: {
+    deskBg: 'bg-[#E8DCE0]',
+    tabBg: 'bg-[#FFF5F7]',
+    tabActiveBg: 'bg-[#FADCE4]',
+    tabBorder: 'border-[#881337]',
+    tabInk: 'text-[#1C1917]',
+    copyCode: 'LEMBAR 2 MERAH MUDA',
+    label: 'Developer Mitra',
+  },
+  BTN: {
+    deskBg: 'bg-[#E4DDD0]',
+    tabBg: 'bg-[#F5F3EE]',
+    tabActiveBg: 'bg-[#FCFBF8]',
+    tabBorder: 'border-[#1C1917]',
+    tabInk: 'text-[#1C1917]',
+    copyCode: 'LEMBAR 1 PUTIH ASLI',
+    label: 'Arsip Bank BTN',
+  },
 }
 
 export function AppShell({
@@ -41,61 +81,67 @@ export function AppShell({
     (t) => t.sipetrukId === state.activeSipetrukId && t.status === 'AWAITING_BUYER_CONFIRMATION',
   ).length
 
-  const roleTabs: ReadonlyArray<{ role: Role; label: string; badge: number }> = [
-    { role: 'BUYER', label: '1. Pembeli MBR (PWA)', badge: awaitingBuyer },
-    { role: 'DEVELOPER', label: '2. Developer Mitra', badge: openP1 },
-    { role: 'BTN', label: '3. Eksekutif BTN', badge: warningsCount },
-  ]
+  const badges: Record<Role, number> = {
+    BUYER: awaitingBuyer,
+    DEVELOPER: openP1,
+    BTN: warningsCount,
+  }
+
+  const currentTheme = ROLE_COPY_THEME[state.activeRole]
 
   return (
-    <div
-      className={`flex min-h-dvh flex-col font-sans text-ink-primary ${
-        buyerSelfMain ? 'bg-canvas md:bg-[#E2E6EE]' : 'bg-canvas'
-      }`}
-    >
+    <div className={`flex min-h-dvh flex-col font-sans text-ink-primary ${currentTheme.deskBg}`}>
       <DynamicIslandToast toast={toast} onDismiss={onDismissToast} />
 
-      {/* Top Simulation Context Header */}
-      <header className="border-b border-slate-900/10 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      {/* Top Triplicate Binder Folder Header */}
+      <header className="border-b-2 border-[#1C1917] bg-[#292524] text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-2.5 pb-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onBackToLanding}
-              className="btn-swift-tinted inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold"
+              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-[3px] border border-[#D6D3D1] bg-[#44403C] px-3 py-1.5 font-mono text-[12px] font-bold text-white hover:bg-[#57534E]"
             >
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>Halaman Produk</span>
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>Tutup Berkas (Ke Beranda)</span>
             </button>
-            <span className="hidden text-[14px] font-extrabold text-[#0F3D6E] sm:inline">
-              GaransiKu • Ruang Simulasi
-            </span>
           </div>
 
-          <nav aria-label="Perpindahan peran simulasi" className="flex flex-wrap items-center gap-1.5">
-            {roleTabs.map((item) => {
-              const active = state.activeRole === item.role
+          {/* Physical Triplicate Carbon-Copy Folder Tabs */}
+          <nav aria-label="Pilih lembar karbon peran" className="flex flex-wrap items-center gap-1.5">
+            {(['BUYER', 'DEVELOPER', 'BTN'] as const).map((role) => {
+              const active = state.activeRole === role
+              const cfg = ROLE_COPY_THEME[role]
+              const count = badges[role]
+
               return (
                 <button
-                  key={item.role}
+                  key={role}
                   type="button"
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => onEvent({ type: 'SET_ACTIVE_ROLE', role: item.role })}
-                  className={`pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold ${
-                    active ? 'btn-swift-primary' : 'bg-slate-900/[0.05] text-ink-primary hover:bg-slate-900/[0.09]'
+                  onClick={() => onEvent({ type: 'SET_ACTIVE_ROLE', role })}
+                  className={`pressable inline-flex min-h-11 items-center gap-2 rounded-[3px] border-2 px-3 py-1.5 text-left transition-all ${
+                    active
+                      ? `${cfg.tabActiveBg} ${cfg.tabBorder} ${cfg.tabInk} shadow-[2px_2px_0_#000000]`
+                      : 'border-white/25 bg-[#3F3A36] text-[#E7E5E4] hover:bg-[#524C47]'
                   }`}
                 >
-                  {item.role === 'BUYER' && <Smartphone size={15} aria-hidden="true" />}
-                  {item.role === 'DEVELOPER' && <HardHat size={15} aria-hidden="true" />}
-                  {item.role === 'BTN' && <Landmark size={15} aria-hidden="true" />}
-                  <span>{item.label}</span>
-                  {item.badge > 0 && (
+                  {role === 'BUYER' && <Smartphone size={15} aria-hidden="true" />}
+                  {role === 'DEVELOPER' && <HardHat size={15} aria-hidden="true" />}
+                  {role === 'BTN' && <Landmark size={15} aria-hidden="true" />}
+                  <span className="leading-tight">
+                    <span className="block font-mono text-[9.5px] font-extrabold tracking-wider uppercase">
+                      {cfg.copyCode}
+                    </span>
+                    <span className="block text-[12.5px] font-extrabold">{cfg.label}</span>
+                  </span>
+                  {count > 0 && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
-                        active ? 'bg-white/22 text-white' : 'bg-[#0F3D6E]/12 text-[#0F3D6E]'
+                      className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums ${
+                        active ? 'bg-[#1C1917] text-white' : 'bg-white/20 text-white'
                       }`}
                     >
-                      {item.badge}
+                      {count}
                     </span>
                   )}
                 </button>
@@ -103,10 +149,10 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Simulated Date & Offset Status */}
-          <div className="flex flex-wrap items-center gap-2 text-[12px]">
-            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-900/[0.05] px-3 py-1.5 font-mono font-semibold text-ink-primary tabular-nums">
-              <CalendarClock size={14} className="text-[#0F3D6E]" aria-hidden="true" />
+          {/* Date Stamp & Offset Status */}
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px]">
+            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-[3px] border border-white/25 bg-[#1C1917] px-2.5 py-1 font-bold text-[#FDE68A] tabular-nums">
+              <CalendarClock size={14} aria-hidden="true" />
               {formatDate(effectiveNow)}
             </span>
 
@@ -114,18 +160,18 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => onEvent({ type: 'RESET_DEMO' })}
-                title="Klik untuk reset simulasi waktu kembali ke hari ini"
-                className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-amber-600/30 bg-amber-500/14 px-3 py-1.5 font-mono text-[12px] font-bold text-[#9A4400] tabular-nums"
+                title="Klik untuk reset tanggal kembali ke hari ini"
+                className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-[3px] border border-[#FDE68A] bg-[#9A3412] px-2.5 py-1 font-bold text-white tabular-nums"
               >
-                <span>{`+${offsetDays} Hari`}</span>
+                <span>{`+${offsetDays} HARI`}</span>
                 <RotateCcw size={13} aria-hidden="true" />
               </button>
             )}
 
             {state.isOffline && (
-              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-mono text-[12px] font-bold text-amber-200 tabular-nums">
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-[3px] border border-[#FDE68A] bg-[#78350F] px-2.5 py-1 font-bold text-[#FEF3C7] tabular-nums">
                 <WifiOff size={13} aria-hidden="true" />
-                {`Offline (${state.offlineQueue.length})`}
+                {`OFFLINE (${state.offlineQueue.length})`}
               </span>
             )}
           </div>
@@ -142,11 +188,11 @@ export function AppShell({
       {buyerSelfMain ? (
         <div className="flex-1 md:py-6">{children}</div>
       ) : (
-        <main className="flex-1 pb-20">{children}</main>
+        <main className="flex-1 pb-16">{children}</main>
       )}
 
-      <footer className="border-t border-slate-900/8 bg-white/80 py-4 text-center text-[12px] text-ink-secondary">
-        Ruang Simulasi Interaktif GaransiKu • BTN Housingpreneur Batch 3 (Data Simulasi Pilot)
+      <footer className="border-t-2 border-[#1C1917] bg-[#FCFBF8] py-3 text-center font-mono text-[11px] font-bold text-ink-secondary">
+        BERKAS SIMULASI RANGKAP TIGA GARANSIKU • PUTIH (BANK BTN) • MERAH MUDA (PENGEMBANG) • KUNING (PEMBELI)
       </footer>
     </div>
   )

@@ -7,25 +7,24 @@ interface Props {
   onDismiss: () => void
 }
 
-const TONE_COLOR: Record<ToastTone, string> = {
-  info: '#7DD3FC',
-  success: '#5EEAD4',
-  warning: '#FCD34D',
-  alert: '#FDA4AF',
+const TONE_STYLE: Record<ToastTone, { bg: string; border: string; ink: string }> = {
+  info: { bg: '#FEF3C7', border: '#1C1917', ink: '#1C1917' },
+  success: { bg: '#E6F4F1', border: '#0F5D4E', ink: '#0F5D4E' },
+  warning: { bg: '#FFEDD5', border: '#9A3412', ink: '#9A3412' },
+  alert: { bg: '#FEE2E2', border: '#991B1B', ink: '#991B1B' },
 }
 
-function ToneIcon({ tone, text }: { tone: ToastTone; text: string }) {
-  const style = { color: TONE_COLOR[tone] }
-  if (text.startsWith('Offline')) return <WifiOff size={18} style={style} aria-hidden />
-  if (text.startsWith('Tersalin')) return <Copy size={18} style={style} aria-hidden />
-  if (tone === 'success') return <CheckCircle2 size={18} style={style} aria-hidden />
-  if (tone === 'info') return <Info size={18} style={style} aria-hidden />
-  return <AlertTriangle size={18} style={style} aria-hidden />
+function ToneIcon({ tone, text, color }: { tone: ToastTone; text: string; color: string }) {
+  const style = { color }
+  if (text.startsWith('Offline')) return <WifiOff size={17} style={style} aria-hidden />
+  if (text.startsWith('Tersalin')) return <Copy size={17} style={style} aria-hidden />
+  if (tone === 'success') return <CheckCircle2 size={17} style={style} aria-hidden />
+  if (tone === 'info') return <Info size={17} style={style} aria-hidden />
+  return <AlertTriangle size={17} style={style} aria-hidden />
 }
 
-/** Dark capsule that springs down from the top center, like the iOS Dynamic Island. */
+/** Stamped paper notice slip that drops from the top binder clip. */
 export function DynamicIslandToast({ toast, onDismiss }: Props) {
-  // Keep the last toast mounted while it animates out.
   const [shown, setShown] = useState<ToastMessage | null>(null)
   const [open, setOpen] = useState(false)
 
@@ -36,7 +35,7 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
       return () => cancelAnimationFrame(frame)
     }
     setOpen(false)
-    const t = setTimeout(() => setShown(null), 450)
+    const t = setTimeout(() => setShown(null), 350)
     return () => clearTimeout(t)
   }, [toast])
 
@@ -49,6 +48,8 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [toast, onDismiss])
 
+  const palette = shown ? TONE_STYLE[shown.tone] : TONE_STYLE.info
+
   return (
     <div
       className="pointer-events-none fixed inset-x-0 top-14 z-[100] flex justify-center px-4"
@@ -60,9 +61,9 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
         aria-atomic="true"
         className="motion-reduce:transition-none"
         style={{
-          transform: open ? 'translateY(0) scale(1)' : 'translateY(-160%) scale(0.85)',
+          transform: open ? 'translateY(0) rotate(-0.5deg)' : 'translateY(-150%)',
           opacity: open ? 1 : 0,
-          transition: 'transform 520ms var(--ease-spring), opacity 220ms ease',
+          transition: 'transform 320ms var(--ease-spring), opacity 180ms ease',
         }}
       >
         {shown && (
@@ -70,16 +71,16 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
             type="button"
             onClick={onDismiss}
             aria-label={`${shown.text}. Ketuk untuk menutup`}
-            className="pointer-events-auto flex min-h-11 max-w-[min(92vw,460px)] items-center gap-2.5 rounded-full px-4 py-2.5 text-left text-[14px] font-semibold text-white"
+            className="pointer-events-auto flex min-h-11 max-w-[min(92vw,480px)] items-center gap-2.5 rounded-[3px] border-2 px-4 py-2 text-left font-mono text-[12px] font-extrabold tracking-tight"
             style={{
-              background: 'rgba(10, 14, 24, 0.94)',
-              backdropFilter: 'blur(20px) saturate(180%)',
-              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 30px -6px rgba(15,23,42,0.45)',
+              background: palette.bg,
+              borderColor: palette.border,
+              color: palette.ink,
+              boxShadow: '3px 3px 0 rgba(28, 25, 23, 0.35)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <ToneIcon tone={shown.tone} text={shown.text} />
+            <ToneIcon tone={shown.tone} text={shown.text} color={palette.ink} />
             <span className="leading-snug">{shown.text}</span>
           </button>
         )}

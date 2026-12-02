@@ -1,39 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  /* Apple HIG + Architectural Proptech Fonts */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  /* Printed Form Sans + Carbon Typewriter Monospace */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", "Courier New", ui-monospace, monospace;
 
-  /* Brand & System Colors */
-  --color-brand-navy: #0F3D6E;
-  --color-brand-navy-light: #1A5494;
-  --color-brand-teal: #0B6E66;
-  --color-brand-teal-light: #0F8A80;
-  --color-canvas: #F2F2F7;
-  --color-surface: #FFFFFF;
-  --color-ink-primary: #0F172A;
-  --color-ink-secondary: #475569;
-  --color-ink-muted: #64748B;
+  /* Desk, Carbon Ink & Official Stamp Tokens */
+  --color-brand-navy: #14284B;
+  --color-brand-navy-light: #1E3A6D;
+  --color-brand-teal: #0F5D4E;
+  --color-brand-teal-light: #147462;
+  --color-canvas: #E4DDD0;
+  --color-surface: #FCFBF8;
+  --color-ink-primary: #1C1917;
+  --color-ink-secondary: #44403C;
+  --color-ink-muted: #57534E;
 
-  /* Vibrant Semantic Colors */
-  --color-sev-critical: #FF3B30;
-  --color-sev-major: #FF9500;
-  --color-sev-minor: #007AFF;
-  --color-status-done: #34C759;
-  --color-ai-indigo: #5856D6;
-  --color-ai-alert: #FF2D55;
+  /* Triplicate NCR Paper Stocks */
+  --color-ncr-white: #FCFBF8;
+  --color-ncr-white-head: #EFECE4;
+  --color-ncr-pink: #FFF5F7;
+  --color-ncr-pink-head: #FADCE4;
+  --color-ncr-yellow: #FFFDF2;
+  --color-ncr-yellow-head: #FDE68A;
+  --color-tape: #F2DFAA;
 
-  /* Spring Easing */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Marker & Stamp Semantic Colors */
+  --color-sev-critical: #B91C1C;
+  --color-sev-major: #C2410C;
+  --color-sev-minor: #1D4ED8;
+  --color-status-done: #15803D;
+  --color-ai-indigo: #1E3A8A;
+  --color-ai-alert: #9F1239;
+
+  /* Mechanical Stamp & Paper Easing */
+  --ease-spring: cubic-bezier(0.28, 1.35, 0.55, 1);
   --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F2F2F7;
-    color: #0F172A;
+    background-color: #E4DDD0;
+    color: #1C1917;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -62,100 +71,190 @@
   }
 
   :where(a[href], button, summary, input, select, textarea, [role="slider"], [role="tab"], [role="switch"], [tabindex="0"]):focus-visible {
-    outline: 3px solid #0F3D6E;
+    outline: 3px solid #14284B;
     outline-offset: 2px;
   }
 }
 
-/* 1. SwiftUI Translucent Materials (Dose-capped to navigation/floating chrome) */
+/* ============================================================================
+ * 1. PAPER HEADERS & OPAQUE ARCHIVAL BARS (Replaces old glass classes cleanly)
+ * ============================================================================ */
 .glass-ultra-thin {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: #FCFBF8;
+  border: 1.5px solid #1C1917;
+  box-shadow: 2px 2px 0 rgba(28, 25, 23, 0.18);
 }
 
 .glass-regular {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.14);
+  background: #FCFBF8;
+  border: 1.5px solid #1C1917;
+  box-shadow: 3px 3px 0 rgba(28, 25, 23, 0.22);
 }
 
-/* 2. Elevated Non-Flat Card */
+/* ============================================================================
+ * 2. PRINTED FORM SHEETS & TRIPLICATE CARBON STACKS
+ * ============================================================================ */
 .card-swift {
-  background: #FFFFFF;
-  border-radius: 20px;
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 8px 24px -6px rgba(15, 23, 42, 0.07);
+  background: #FCFBF8;
+  border-radius: 4px;
+  border: 1.5px solid #1C1917;
+  box-shadow: 3px 3px 0 rgba(28, 25, 23, 0.16);
 }
 
-/* 3. Tactile Primary Button (SwiftUI borderedProminent) */
-.btn-swift-primary {
-  background: linear-gradient(180deg, #1A5494 0%, #0F3D6E 100%);
-  color: #FFFFFF;
-  border-radius: 14px;
+/* Triplicate stacked paper edge: White top -> Pink middle -> Yellow bottom */
+.triplicate-stack {
+  background: #FCFBF8;
+  border-radius: 4px;
+  border: 1.5px solid #1C1917;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-    0 6px 16px -4px rgba(15, 61, 110, 0.38);
-  transition: transform 180ms var(--ease-spring), filter 150ms ease, box-shadow 180ms ease;
+    4px 4px 0 -1px #FADCE4,
+    4px 4px 0 0.5px #1C1917,
+    8px 8px 0 -1px #FDE68A,
+    8px 8px 0 0.5px #1C1917,
+    10px 12px 20px -6px rgba(28, 25, 23, 0.22);
+}
+
+/* Role-specific NCR Carbon Copy Surfaces */
+.ncr-sheet-white {
+  background-color: #FCFBF8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(20, 40, 75, 0.045) 31px,
+    rgba(20, 40, 75, 0.045) 32px
+  );
+  border: 1.5px solid #1C1917;
+  border-radius: 4px;
+}
+
+.ncr-sheet-pink {
+  background-color: #FFF5F7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(136, 19, 55, 0.05) 31px,
+    rgba(136, 19, 55, 0.05) 32px
+  );
+  border: 1.5px solid #881337;
+  border-radius: 4px;
+}
+
+.ncr-sheet-yellow {
+  background-color: #FFFDF2;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(120, 53, 15, 0.055) 31px,
+    rgba(120, 53, 15, 0.055) 32px
+  );
+  border: 1.5px solid #78350F;
+  border-radius: 4px;
+}
+
+/* ============================================================================
+ * 3. MASKING TAPE ("LAKBAN KERTAS CEK FISIK") & RUBBER STAMPS
+ * ============================================================================ */
+.masking-tape {
+  background: linear-gradient(180deg, #F5E5B8 0%, #EAD396 100%);
+  color: #1C1917;
+  border-top: 1px solid rgba(120, 53, 15, 0.28);
+  border-bottom: 1px solid rgba(120, 53, 15, 0.36);
+  box-shadow: 0 2px 4px rgba(28, 25, 23, 0.18);
+  clip-path: polygon(
+    0% 6%, 3% 0%, 97% 0%, 100% 8%,
+    98% 28%, 100% 50%, 98% 74%, 100% 94%,
+    97% 100%, 3% 100%, 0% 92%, 2% 68%, 0% 45%, 2% 24%
+  );
+}
+
+.rubber-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.perforated-top {
+  border-top: 1.5px dashed rgba(28, 25, 23, 0.35);
+}
+
+.perforated-bottom {
+  border-bottom: 1.5px dashed rgba(28, 25, 23, 0.35);
+}
+
+/* ============================================================================
+ * 4. TACTILE STAMP & FORM BUTTONS (Mechanical Ink Press)
+ * ============================================================================ */
+.btn-swift-primary {
+  background: #14284B;
+  color: #FFFFFF;
+  border: 1.5px solid #0B172E;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #0B172E;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .btn-swift-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 8px 20px -4px rgba(15, 61, 110, 0.45);
+  background: #1E3A6D;
 }
 
 .btn-swift-primary:active:not(:disabled) {
-  transform: scale(0.96);
-  filter: brightness(0.96);
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #0B172E;
 }
 
-/* 4. Tactile Accent CTA Button (WCAG AA >= 5.5:1 with white text) */
+/* Verified Stamp Action Button (WCAG AA >= 6.8:1 with white text) */
 .btn-swift-accent {
-  background: linear-gradient(180deg, #0E7C72 0%, #095C54 100%);
+  background: #0F5D4E;
   color: #FFFFFF;
-  border-radius: 14px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    0 6px 16px -4px rgba(9, 92, 84, 0.38);
-  transition: transform 180ms var(--ease-spring), filter 150ms ease;
+  border: 1.5px solid #08382F;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #08382F;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .btn-swift-accent:hover:not(:disabled) {
-  filter: brightness(1.07);
+  background: #137260;
 }
 
 .btn-swift-accent:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #08382F;
 }
 
-/* 5. Tinted Soft Button (SwiftUI bordered) */
+/* Paper Tab / Secondary Ledger Button */
 .btn-swift-tinted {
-  background: rgba(15, 61, 110, 0.10);
-  color: #0F3D6E;
-  border-radius: 14px;
-  transition: transform 180ms var(--ease-spring), background-color 150ms ease;
+  background: #EFECE4;
+  color: #1C1917;
+  border: 1.5px solid #1C1917;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(28, 25, 23, 0.22);
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .btn-swift-tinted:hover:not(:disabled) {
-  background: rgba(15, 61, 110, 0.16);
+  background: #E4DFD3;
 }
 
 .btn-swift-tinted:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0 0 0 rgba(28, 25, 23, 0.22);
 }
 
 .btn-swift-primary:disabled,
 .btn-swift-accent:disabled {
-  background: #64748B;
+  background: #78716C;
+  border-color: #57534E;
   color: #FFFFFF;
   box-shadow: none;
   transform: none;
@@ -163,24 +262,31 @@
 
 .btn-swift-tinted:disabled {
   opacity: 0.55;
+  box-shadow: none;
   transform: none;
 }
 
-/* 6. Apple Wallet-Style Paspor Rumah Card */
+/* Official BAST Yellow Carbon Certificate Surface */
 .card-paspor-wallet {
-  background: linear-gradient(135deg, #0F3D6E 0%, #124E78 52%, #0B6165 100%);
-  border-radius: 24px;
+  background-color: #FFFBEB;
+  background-image:
+    radial-gradient(rgba(120, 53, 15, 0.08) 1px, transparent 0);
+  background-size: 16px 16px;
+  color: #1C1917;
+  border: 2px solid #1C1917;
+  border-radius: 4px;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 16px 36px -8px rgba(15, 61, 110, 0.40);
+    4px 4px 0 -1px #FADCE4,
+    4px 4px 0 0.5px #1C1917,
+    7px 7px 0 -1px #FCFBF8,
+    7px 7px 0 0.5px #1C1917;
 }
 
-/* 7. Tactile Press Helper */
 .pressable {
-  transition: transform 180ms var(--ease-spring);
+  transition: transform 120ms ease;
 }
 .pressable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translate(1px, 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

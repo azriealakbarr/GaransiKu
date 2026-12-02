@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { ArrowLeft, ArrowRight, Camera, Info, MapPin, Sparkles, WifiOff } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Info, MapPin, ScanSearch, Stamp, WifiOff } from 'lucide-react'
 import type { AppEvent, AppState, FloorplanPin } from '../../core/types'
 import { SIMULATED_DUPLICATE_HASH } from '../../core/initial'
 import { getActiveUnit, getEffectiveNow, getWarrantyStatus } from '../../core/selectors'
@@ -26,10 +26,8 @@ import {
 
 interface Props {
   state: AppState
-  /** Real `Date.now()` from the shell clock. */
   now: number
   onEvent: (event: AppEvent) => AppState
-  /** Called after a successful submit, once the success animation has played. */
   onSubmitted: () => void
 }
 
@@ -37,7 +35,7 @@ type Step = 1 | 2 | 3
 type SubmitStatus = 'idle' | 'sent' | 'queued' | 'rejected'
 
 const SCAN_MS = 900
-const SUCCESS_MS = 1500
+const SUCCESS_MS = 1400
 
 interface Preset {
   scene: SampleScene
@@ -53,7 +51,7 @@ const PRESETS: readonly Preset[] = [
   { scene: 'paint', label: 'Cat mengelupas', category: 'Finishing', description: 'Cat dinding mengelupas di beberapa titik.' },
 ]
 
-const STEP_LABELS = ['Foto', 'Lokasi', 'Kirim'] as const
+const STEP_LABELS = ['1. Foto Bukti', '2. Tempel Lakban', '3. Paraf Kirim'] as const
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
@@ -101,7 +99,6 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
     return verifyPhotoFingerprint(photo, existing)
   }, [photo, state.tickets])
 
-  /** Fingerprints the photo, then shows the 900ms scanning shimmer. */
   const acceptPhoto = useCallback(async (build: (capturedAt: number) => Promise<CapturedPhotoFingerprint>, preset?: Preset) => {
     const token = ++tokenRef.current
     setScanning(true)
@@ -133,7 +130,6 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
   const onDuplicatePreset = () => {
     void acceptPhoto(async (capturedAt) => {
       const fp = await computePhotoFingerprint(createSamplePhotoDataUrl('paint', 'contoh-daur-ulang'), capturedAt)
-      // Demo only: forces a hash 4 bits away from #GK-2026-0089 so the 94% warning can be shown.
       return { ...fp, hash64: SIMULATED_DUPLICATE_HASH }
     })
   }
@@ -147,7 +143,6 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
     setRoom(label)
     const target = findRoomByLabel(label)
     if (!target) return
-    // Keep the pin if it is already inside this room.
     if (pin && roomAt(pin.xPct, pin.yPct).id === target.id) return
     setPin(roomCenter(target))
   }
@@ -202,75 +197,105 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
       <StepIndicator step={step} />
 
       {expired && (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl p-3 text-[14px] leading-snug font-semibold" style={{ background: 'rgba(255, 149, 0, 0.14)', color: '#B25000' }}>
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-[3px] border-2 border-[#9A3412] bg-[#FFEDD5] p-3 text-[13.5px] leading-snug font-bold text-[#9A3412]"
+        >
           <Info size={18} className="mt-px shrink-0" aria-hidden />
-          Masa retensi unit ini sudah berakhir. Laporan cacat baru tidak dapat diajukan.
+          <span>Masa retensi unit ini sudah berakhir. Formulir laporan cacat baru ditutup.</span>
         </div>
       )}
 
       {step === 1 && (
         <section aria-labelledby="lapor-step-1" className="card-swift flex flex-col gap-3.5 p-4">
-          <div>
-            <h2 id="lapor-step-1" className="text-[19px] font-bold tracking-[-0.02em]">
-              Langkah 1: Ambil Bukti Foto
+          <div className="border-b border-dashed border-[#78350F]/40 pb-2">
+            <h2 id="lapor-step-1" className="text-[18px] font-extrabold tracking-tight text-ink-primary">
+              Bagian 1: Lampirkan Foto Kondisi Awal
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-secondary">Foto diperiksa keasliannya sebelum laporan dikirim.</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-secondary">
+              Foto dipindai sidik jari visual 64-bit dan ditempelkan ke formulir BAST.
+            </p>
           </div>
 
           <div
-            className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100"
-            style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.1)', border: photo ? 'none' : '2px dashed #94A3B8' }}
+            className="relative aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-[#EFECE4]"
+            style={{
+              border: photo ? '2px solid #1C1917' : '2px dashed #78350F',
+            }}
           >
             {photo ? (
-              <img src={photo.photoUrl} alt="Foto cacat yang dipilih" width={640} height={480} className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={photo.photoUrl}
+                alt="Foto cacat yang dipilih"
+                width={640}
+                height={480}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-ink-secondary">
-                <Camera size={36} aria-hidden />
-                <p className="text-[14px] font-semibold">Ambil foto cacat dengan kamera, atau pilih contoh foto di bawah.</p>
+                <Camera size={34} aria-hidden />
+                <p className="text-[13.5px] font-bold">
+                  Potret bagian bangunan yang rusak, atau pilih sampel foto uji di bawah.
+                </p>
               </div>
             )}
 
-            <span className="glass-ultra-thin absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-primary tabular-nums">
-              {`${unit?.sipetrukId ?? '-'} \u2022 ${formatDateTime(photo?.capturedAt ?? effectiveNow)}`}
+            <span className="masking-tape absolute top-2 left-2 px-2.5 py-0.5 font-mono text-[10.5px] font-extrabold text-[#1C1917] tabular-nums">
+              {`${unit?.sipetrukId ?? '-'} • ${formatDateTime(photo?.capturedAt ?? effectiveNow)}`}
             </span>
 
             {scanning && (
               <div className="absolute inset-0" role="status" aria-live="polite">
-                <div className="absolute inset-0 overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(88,86,214,0.14), rgba(13,148,136,0.14))' }}>
+                <div className="absolute inset-0 overflow-hidden bg-[#14284B]/12">
                   {!reducedMotion && <div className="buyer-scan-band absolute inset-y-0 left-0 w-1/3" />}
                 </div>
-                <span className="glass-ultra-thin absolute right-2.5 bottom-2.5 left-2.5 flex items-center gap-2 rounded-2xl px-3 py-2 text-[13px] leading-snug font-bold text-ink-primary">
-                  <Sparkles size={16} className="shrink-0" style={{ color: '#4338CA' }} aria-hidden />
-                  Memverifikasi keaslian foto &amp; menganalisis kerusakan...
+                <span className="absolute right-2.5 bottom-2.5 left-2.5 flex items-center gap-2 rounded-[3px] border-2 border-[#1C1917] bg-[#FCFBF8] px-3 py-2 font-mono text-[12px] leading-snug font-extrabold text-ink-primary">
+                  <ScanSearch size={16} className="shrink-0 text-[#0F5D4E]" aria-hidden />
+                  MEMERIKSA SIDIK JARI 64-BIT &amp; KEASLIAN FOTO...
                 </span>
               </div>
             )}
           </div>
 
           {photoReady && verification && (
-            <div className="buyer-fade-up flex flex-col gap-2">
+            <div className="buyer-fade-up flex flex-col gap-1.5">
               <div>
                 <VerificationPill verification={verification} />
               </div>
-              <p className="text-[12px] leading-snug text-ink-secondary tabular-nums">
+              <p className="font-mono text-[11px] leading-snug text-ink-secondary tabular-nums">
                 {verification.status === 'DUPLICATE_SUSPECTED'
-                  ? 'Anda tetap dapat melanjutkan. Developer dan BTN akan memeriksa kemiripan ini.'
-                  : `Sidik jari foto ${photo.hash64} \u2022 waktu pengambilan ${formatDateTime(photo.capturedAt)}`}
+                  ? 'Laporan tetap dapat dikirim; tembusan Developer & BTN akan meninjau peringatan ini.'
+                  : `dHash: ${photo.hash64} • Jam potret: ${formatDateTime(photo.capturedAt)}`}
               </p>
             </div>
           )}
 
-          <label className="btn-swift-accent relative flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-[18px] font-bold focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#0F3D6E]">
-            <Camera size={20} aria-hidden />
-            Ambil Foto
-            <input type="file" accept="image/*" capture="environment" onChange={onFile} className="sr-only" aria-label="Ambil foto dengan kamera atau pilih berkas gambar" />
+          <label className="btn-swift-accent relative flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-[16px] font-extrabold focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-[#14284B]">
+            <Camera size={19} aria-hidden />
+            Ambil Foto Bukti
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={onFile}
+              className="sr-only"
+              aria-label="Ambil foto dengan kamera atau pilih berkas gambar"
+            />
           </label>
 
           <div>
-            <p className="mb-1.5 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">Contoh foto untuk demo desktop</p>
-            <div className="buyer-hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Contoh foto">
+            <p className="mb-1.5 font-mono text-[10.5px] font-extrabold tracking-wider text-ink-secondary uppercase">
+              Sampel foto uji (untuk demo laptop):
+            </p>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Contoh foto">
               {PRESETS.map((p) => (
-                <button key={p.scene} type="button" onClick={() => onPreset(p)} disabled={scanning} className="btn-swift-tinted min-h-11 shrink-0 px-3.5 text-[14px] font-semibold">
+                <button
+                  key={p.scene}
+                  type="button"
+                  onClick={() => onPreset(p)}
+                  disabled={scanning}
+                  className="btn-swift-tinted min-h-11 px-3 text-[12.5px] font-bold"
+                >
                   {p.label}
                 </button>
               ))}
@@ -278,42 +303,48 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
                 type="button"
                 onClick={onDuplicatePreset}
                 disabled={scanning}
-                className="pressable min-h-11 shrink-0 rounded-[14px] px-3.5 text-[14px] font-semibold disabled:opacity-55"
-                style={{ background: 'rgba(255, 45, 85, 0.12)', color: '#C81E3A' }}
+                className="pressable min-h-11 rounded-[3px] border-[1.5px] border-[#B91C1C] bg-[#FEE2E2] px-3 font-mono text-[12px] font-extrabold text-[#991B1B] disabled:opacity-55"
               >
                 Foto daur ulang (94%)
               </button>
             </div>
           </div>
 
-          <button type="button" onClick={() => setStep(2)} disabled={!photoReady || expired} className="btn-swift-primary flex min-h-12 w-full items-center justify-center gap-2 text-[16px] font-bold">
-            Lanjut: Tandai Lokasi
-            <ArrowRight size={18} aria-hidden />
+          <button
+            type="button"
+            onClick={() => setStep(2)}
+            disabled={!photoReady || expired}
+            className="btn-swift-primary flex min-h-12 w-full items-center justify-center gap-2 text-[15px] font-extrabold"
+          >
+            Lanjut: Tempel Lakban di Denah
+            <ArrowRight size={17} aria-hidden />
           </button>
         </section>
       )}
 
       {step === 2 && (
         <section aria-labelledby="lapor-step-2" className="card-swift flex flex-col gap-3.5 p-4">
-          <div>
-            <h2 id="lapor-step-2" className="text-[19px] font-bold tracking-[-0.02em]">
-              Langkah 2: Tandai Lokasi di Denah
+          <div className="border-b border-dashed border-[#78350F]/40 pb-2">
+            <h2 id="lapor-step-2" className="text-[18px] font-extrabold tracking-tight text-ink-primary">
+              Bagian 2: Tempel Lakban Lokasi di Denah
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-secondary">Ketuk titik kerusakan pada denah. Pin akan jatuh di titik tersebut.</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-secondary">
+              Ketuk posisi dinding/atap pada gambar kerja untuk menempel lakban penanda.
+            </p>
           </div>
 
           <FloorplanCanvas mode="pick" tickets={unitTickets} draftPin={pin} highlightRoom={room || null} onPick={placePin} />
 
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary tabular-nums" aria-live="polite">
+          <p className="flex items-center gap-1.5 font-mono text-[12px] font-extrabold text-ink-primary tabular-nums" aria-live="polite">
             <MapPin size={15} aria-hidden />
-            {pin ? `${room} \u2022 X ${pin.xPct}% \u2022 Y ${pin.yPct}%` : 'Belum ada titik. Ketuk denah atau pilih ruangan.'}
+            {pin ? `${room} • KOORDINAT X ${pin.xPct}% • Y ${pin.yPct}%` : 'Belum ada lakban. Ketuk denah atau pilih ruangan.'}
           </p>
 
           <div>
-            <p id="room-pills-label" className="mb-1.5 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
-              Ruangan
+            <p id="room-pills-label" className="mb-1.5 font-mono text-[10.5px] font-extrabold tracking-wider text-ink-secondary uppercase">
+              Pilih Ruangan:
             </p>
-            <div role="group" aria-labelledby="room-pills-label" className="buyer-hide-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1">
+            <div role="group" aria-labelledby="room-pills-label" className="flex flex-wrap gap-1.5">
               {FLOORPLAN_ROOMS.map((r) => {
                 const active = room === r.label
                 return (
@@ -322,7 +353,9 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseRoom(r.label)}
-                    className={`pressable min-h-11 shrink-0 snap-start rounded-full px-4 text-[14px] font-semibold ${active ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
+                    className={`min-h-11 px-3 text-[12.5px] font-extrabold ${
+                      active ? 'btn-swift-primary' : 'btn-swift-tinted'
+                    }`}
                   >
                     {r.label}
                   </button>
@@ -331,15 +364,15 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
             </div>
           </div>
 
-          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-primary">
-            Kategori cacat
+          <label className="flex flex-col gap-1 text-[13px] font-extrabold text-ink-primary">
+            Jenis / Kategori Kerusakan
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-11 rounded-xl border border-slate-900/15 bg-white px-3 text-[16px] font-normal text-ink-primary"
+              className="min-h-11 rounded-[3px] border-[1.5px] border-[#1C1917] bg-white px-3 text-[15px] font-medium text-ink-primary"
             >
               <option value="" disabled>
-                Pilih kategori
+                Pilih kategori komponen bangunan
               </option>
               {DEFECT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -349,26 +382,26 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-primary">
-            Deskripsi singkat
+          <label className="flex flex-col gap-1 text-[13px] font-extrabold text-ink-primary">
+            Uraian Temuan Lapangan
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               maxLength={240}
-              placeholder="Contoh: rembesan air pada dinding kamar mandi"
-              className="rounded-xl border border-slate-900/15 bg-white px-3 py-2.5 text-[16px] font-normal text-ink-primary placeholder:text-slate-500"
+              placeholder="Contoh: rembesan air pada dinding kamar mandi dekat kran"
+              className="rounded-[3px] border-[1.5px] border-[#1C1917] bg-white px-3 py-2 text-[15px] font-normal text-ink-primary placeholder:text-ink-muted"
             />
           </label>
 
           <div className="grid grid-cols-[auto_1fr] gap-2.5">
-            <button type="button" onClick={() => setStep(1)} className="btn-swift-tinted flex min-h-12 items-center justify-center gap-1.5 px-4 text-[15px] font-bold">
-              <ArrowLeft size={18} aria-hidden />
+            <button type="button" onClick={() => setStep(1)} className="btn-swift-tinted flex min-h-12 items-center justify-center gap-1.5 px-4 text-[14px] font-extrabold">
+              <ArrowLeft size={17} aria-hidden />
               Kembali
             </button>
-            <button type="button" onClick={() => setStep(3)} disabled={!step2Ready} className="btn-swift-primary flex min-h-12 items-center justify-center gap-2 text-[16px] font-bold">
-              Lanjut: Konfirmasi
-              <ArrowRight size={18} aria-hidden />
+            <button type="button" onClick={() => setStep(3)} disabled={!step2Ready} className="btn-swift-primary flex min-h-12 items-center justify-center gap-2 text-[15px] font-extrabold">
+              Lanjut: Periksa Tembusan
+              <ArrowRight size={17} aria-hidden />
             </button>
           </div>
         </section>
@@ -376,68 +409,67 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
 
       {step === 3 && photo && pin && severity && verification && (
         <section aria-labelledby="lapor-step-3" className="card-swift flex flex-col gap-3.5 p-4">
-          <div>
-            <h2 id="lapor-step-3" className="text-[19px] font-bold tracking-[-0.02em]">
-              Langkah 3: Konfirmasi &amp; Kirim
+          <div className="border-b border-dashed border-[#78350F]/40 pb-2">
+            <h2 id="lapor-step-3" className="text-[18px] font-extrabold tracking-tight text-ink-primary">
+              Bagian 3: Stempel Triase &amp; Terbitkan Rangkap 3
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-secondary">Periksa saran klasifikasi sebelum laporan dikirim ke developer.</p>
+            <p className="mt-0.5 text-[12.5px] text-ink-secondary">
+              Laporan ini akan langsung menembus ke Lembar Merah Muda Developer dan Lembar Putih BTN.
+            </p>
           </div>
 
-          <div
-            className="rounded-2xl p-[1.5px]"
-            style={{ background: 'linear-gradient(135deg, #5856D6, #0D9488)' }}
-          >
-            <div className="rounded-[14.5px] bg-white p-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-wide uppercase" style={{ color: '#4338CA' }}>
-                <Sparkles size={14} aria-hidden />
-                Saran Klasifikasi Kerusakan
-              </p>
-              <p className="mt-1.5 text-[17px] leading-snug font-bold" style={{ color: SEVERITY_STYLE[severity].text }}>
-                {`Saran Klasifikasi: ${SEVERITY_LABEL[severity]} - ${defectName}`}
-              </p>
-              <p className="mt-1 text-[15px] font-semibold text-ink-primary tabular-nums">{`Estimasi SLA: ${slaDaysFor(severity)} Hari`}</p>
-            </div>
+          <div className="rounded-[3px] border-2 border-[#1C1917] bg-[#FCFBF8] p-3.5">
+            <p className="flex items-center gap-1.5 font-mono text-[11px] font-extrabold tracking-wider text-[#14284B] uppercase">
+              <Stamp size={14} aria-hidden />
+              HASIL TRIASE KEPARAHAN &amp; TENGGAT SLA
+            </p>
+            <p className="mt-1.5 text-[16px] leading-snug font-extrabold" style={{ color: SEVERITY_STYLE[severity].text }}>
+              {`${SEVERITY_LABEL[severity]}: ${defectName}`}
+            </p>
+            <p className="mt-1 font-mono text-[13.5px] font-extrabold text-ink-primary tabular-nums">
+              {`BATAS WAKTU PERBAIKAN (SLA): ${slaDaysFor(severity)} HARI KALENDER`}
+            </p>
           </div>
 
           <div>
             <VerificationPill verification={verification} />
           </div>
 
-          <div className="flex gap-3">
-            <img src={photo.photoUrl} alt="Foto cacat yang akan dikirim" width={80} height={80} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+          <div className="flex gap-3 rounded-[3px] border border-[#1C1917]/25 bg-white p-2.5">
+            <img src={photo.photoUrl} alt="Foto cacat yang akan dikirim" width={80} height={80} className="h-20 w-20 shrink-0 rounded-[2px] border border-[#1C1917] object-cover" />
             <dl className="min-w-0 flex-1 text-[13px]">
               <dt className="sr-only">Lokasi</dt>
-              <dd className="font-bold text-ink-primary tabular-nums">{`${room} \u2022 X ${pin.xPct}% \u2022 Y ${pin.yPct}%`}</dd>
+              <dd className="font-mono font-extrabold text-ink-primary tabular-nums">{`${room} • X ${pin.xPct}% • Y ${pin.yPct}%`}</dd>
               <dt className="sr-only">Kategori</dt>
-              <dd className="mt-0.5 text-ink-secondary">{category}</dd>
+              <dd className="mt-0.5 font-semibold text-ink-secondary">{category}</dd>
               <dt className="sr-only">Deskripsi</dt>
               <dd className="mt-0.5 leading-snug text-ink-primary">{trimmedDescription}</dd>
             </dl>
           </div>
 
-          <p className="text-[12px] leading-snug text-ink-secondary tabular-nums">
-            {`Kelayakan garansi dihitung dari waktu foto diambil (${formatDateTime(photo.capturedAt)}), bukan waktu pengiriman.`}
+          <p className="font-mono text-[11px] leading-snug text-ink-secondary tabular-nums">
+            {`Keabsahan retensi dihitung dari jam foto diambil (${formatDateTime(photo.capturedAt)}).`}
           </p>
 
           {state.isOffline && (
-            <p className="flex items-start gap-2 rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: 'rgba(255, 149, 0, 0.14)', color: '#B25000' }}>
+            <p className="flex items-start gap-2 rounded-[3px] border-[1.5px] border-[#9A3412] bg-[#FFEDD5] p-3 text-[12.5px] leading-snug font-bold text-[#9A3412]">
               <WifiOff size={16} className="mt-px shrink-0" aria-hidden />
-              Mode offline aktif. Laporan disimpan di antrean perangkat dan dikirim saat sinyal kembali.
+              Mode offline aktif. Berkas disimpan di perangkat dan otomatis disinkronkan saat sinyal pulih.
             </p>
           )}
 
           {status === 'rejected' && (
-            <p role="alert" className="rounded-xl p-3 text-[13px] leading-snug font-semibold" style={{ background: 'rgba(255, 59, 48, 0.12)', color: '#D70015' }}>
-              Laporan ditolak karena waktu foto berada di luar masa retensi unit ini.
+            <p role="alert" className="rounded-[3px] border-2 border-[#B91C1C] bg-[#FEE2E2] p-3 text-[13px] leading-snug font-bold text-[#991B1B]">
+              Berkas ditolak karena waktu foto melewati batas masa retensi BAST unit ini.
             </p>
           )}
 
           <SubmitButton status={status} disabled={expired || status === 'rejected'} onClick={submit} />
 
           {status === 'idle' && (
-            <button type="button" onClick={() => setStep(2)} className="btn-swift-tinted flex min-h-12 items-center justify-center gap-1.5 text-[15px] font-bold">
-              <ArrowLeft size={18} aria-hidden />
-              Ubah Detail
+            <button type="button" onClick={() => setStep(2)} className="btn-swift-tinted flex min-h-12 items-center justify-center gap-1.5 text-[14px] font-extrabold">
+              <ArrowLeft size={17} aria-hidden />
+              Koreksi Isian
             </button>
           )}
         </section>
@@ -448,17 +480,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
 
 function StepIndicator({ step }: { step: Step }) {
   return (
-    <ol className="card-swift relative grid grid-cols-3 p-1.5" aria-label="Langkah laporan">
-      <span
-        aria-hidden
-        className="absolute top-1.5 bottom-1.5 left-1.5 rounded-[14px]"
-        style={{
-          width: 'calc((100% - 12px) / 3)',
-          background: 'rgba(15, 61, 110, 0.12)',
-          transform: `translateX(${(step - 1) * 100}%)`,
-          transition: 'transform 440ms var(--ease-spring)',
-        }}
-      />
+    <ol className="grid grid-cols-3 border-2 border-[#1C1917] bg-[#FCFBF8]" aria-label="Tahap pengisian formulir">
       {STEP_LABELS.map((label, i) => {
         const n = i + 1
         const active = n === step
@@ -466,17 +488,11 @@ function StepIndicator({ step }: { step: Step }) {
           <li
             key={label}
             aria-current={active ? 'step' : undefined}
-            className={`relative flex min-h-11 items-center justify-center gap-1.5 text-[14px] ${active ? 'font-bold text-brand-navy' : 'font-semibold text-ink-secondary'}`}
+            className={`flex min-h-11 items-center justify-center border-r border-[#1C1917] px-1.5 text-center font-mono text-[11px] last:border-r-0 ${
+              active ? 'bg-[#14284B] font-extrabold text-[#FDE68A]' : 'font-bold text-ink-secondary'
+            }`}
           >
-            <span
-              aria-hidden
-              className="flex h-5 w-5 items-center justify-center rounded-full text-[12px] font-bold tabular-nums"
-              style={{ background: n <= step ? '#0F3D6E' : 'rgba(15,23,42,0.12)', color: n <= step ? '#FFFFFF' : '#334155' }}
-            >
-              {n}
-            </span>
             {label}
-            <span className="sr-only">{`Langkah ${n} dari 3`}</span>
           </li>
         )
       })}
@@ -492,19 +508,18 @@ function SubmitButton({ status, disabled, onClick }: { status: SubmitStatus; dis
       onClick={onClick}
       disabled={disabled}
       aria-live="polite"
-      className="btn-swift-accent flex min-h-14 w-full items-center justify-center gap-2.5 text-[18px] font-bold"
-      style={done ? { filter: 'none', opacity: 1 } : undefined}
+      className="btn-swift-accent flex min-h-13 w-full items-center justify-center gap-2.5 text-[16px] font-extrabold"
     >
       {done ? (
         <>
-          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden>
-            <circle cx="13" cy="13" r="11.5" stroke="#FFFFFF" strokeWidth="2" opacity="0.5" />
+          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden>
+            <rect x="2" y="2" width="22" height="22" rx="2" stroke="#FFFFFF" strokeWidth="2" />
             <path className="buyer-check-path" d="M7.5 13.5l4 4 7-8" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          {status === 'queued' ? 'Tersimpan di Antrean' : 'Laporan Terkirim'}
+          {status === 'queued' ? 'TERSIMPAN DI ANTREAN LOKAL' : 'BERKAS TEMBUSAN DITERBITKAN'}
         </>
       ) : (
-        <>Kirim Laporan Cacat</>
+        <>Terbitkan Berkas Laporan Cacat</>
       )}
     </button>
   )

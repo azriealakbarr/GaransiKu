@@ -19,12 +19,11 @@ interface Props {
   onToggleScreenshotMode: () => void
 }
 
-const BTN_BASE =
-  'pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-bold'
+const BTN_STAMP =
+  'pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[3px] border-[1.5px] border-[#1C1917] bg-[#FCFBF8] px-3 py-1.5 font-mono text-[12px] font-extrabold text-[#1C1917] shadow-[2px_2px_0_rgba(28,25,23,0.22)] hover:bg-[#F5F1E6]'
 
 /**
- * In-flow Simulation Engineering Ribbon docked directly under the simulation header.
- * Never overlaps workspace cards, inspector actions, or the mobile tab bar.
+ * In-flow Simulation Engineering Strip styled as a perforated masking-tape audit toolbar.
  */
 export function DemoControlBar({
   state,
@@ -36,15 +35,15 @@ export function DemoControlBar({
 
   if (hiddenForScreenshot) {
     return (
-      <div className="border-b border-slate-900/8 bg-[#F8FAFC] px-4 py-1.5 text-right sm:px-6 lg:px-8">
+      <div className="border-b border-[#1C1917]/30 bg-[#EFECE4] px-4 py-1.5 text-right sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <button
             type="button"
             onClick={onToggleScreenshotMode}
             aria-label="Tampilkan kembali panel Rekayasa Simulasi Juri"
-            className="pressable min-h-9 rounded-lg bg-slate-900/6 px-3 py-1 text-[12px] font-bold text-[#0F3D6E] hover:bg-slate-900/10"
+            className="pressable min-h-9 rounded-[3px] border border-[#1C1917] bg-[#FCFBF8] px-3 py-1 font-mono text-[11px] font-extrabold text-[#14284B]"
           >
-            Tampilkan Panel Simulasi Juri
+            Tampilkan Panel Rekayasa Juri
           </button>
         </div>
       </div>
@@ -63,7 +62,7 @@ export function DemoControlBar({
   return (
     <section
       aria-label="Rekayasa Simulasi Juri"
-      className="border-b border-slate-900/10 bg-[#EEF2F7]"
+      className="perforated-bottom bg-[#F3E9D2]"
     >
       <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -72,10 +71,10 @@ export function DemoControlBar({
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="demo-control-panel"
-            className="pressable inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-[12px] font-extrabold tracking-wider text-[#0F3D6E] uppercase"
+            className="pressable inline-flex min-h-11 items-center gap-2 px-1 font-mono text-[11.5px] font-extrabold tracking-wider text-[#1C1917] uppercase"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
-            <span>Panel Rekayasa Simulasi Juri (Waktu, Mode Offline, Duplikasi & Reset)</span>
+            <span>ALAT REKAYASA SIMULASI JURI (WAKTU • OFFLINE • DUPLIKAT 94% • RESET)</span>
             {open ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
           </button>
 
@@ -83,9 +82,9 @@ export function DemoControlBar({
             type="button"
             onClick={onToggleScreenshotMode}
             aria-label="Sembunyikan panel untuk tangkapan layar bersih"
-            className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-[12px] font-bold text-ink-secondary hover:bg-slate-900/6 hover:text-ink-primary"
+            className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-[3px] border border-[#1C1917]/40 bg-[#FCFBF8] px-2.5 font-mono text-[11px] font-bold text-ink-secondary hover:text-ink-primary"
           >
-            <EyeOff size={15} aria-hidden="true" />
+            <EyeOff size={14} aria-hidden="true" />
             <span>Mode Screenshot Bersih</span>
           </button>
         </div>
@@ -94,33 +93,28 @@ export function DemoControlBar({
           <div id="demo-control-panel" className="mt-2 flex flex-wrap items-center gap-2 pb-1">
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={BTN_STAMP}
               onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 7 * DAY_MS })}
             >
-              <FastForward size={15} aria-hidden="true" />
+              <FastForward size={14} aria-hidden="true" />
               <span>Majukan +7 Hari</span>
             </button>
 
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={BTN_STAMP}
               onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 30 * DAY_MS })}
             >
-              <FastForward size={15} aria-hidden="true" />
+              <FastForward size={14} aria-hidden="true" />
               <span>Majukan +30 Hari</span>
             </button>
 
             <button
               type="button"
-              className={BTN_BASE}
-              style={{
-                background: 'rgba(255, 45, 85, 0.12)',
-                color: '#C81E3A',
-                border: '1px solid rgba(255, 45, 85, 0.30)',
-              }}
+              className="pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[3px] border-2 border-[#B91C1C] bg-[#FEE2E2] px-3 py-1.5 font-mono text-[12px] font-extrabold text-[#991B1B] shadow-[2px_2px_0_#991B1B]"
               onClick={() => onEvent({ type: 'SIMULATE_DUPLICATE_REPORT' })}
             >
-              <CopyCheck size={15} aria-hidden="true" />
+              <CopyCheck size={14} aria-hidden="true" />
               <span>Uji Duplikat 94%</span>
             </button>
 
@@ -129,22 +123,22 @@ export function DemoControlBar({
               role="switch"
               aria-checked={state.isOffline}
               onClick={toggleOffline}
-              className={`${BTN_BASE} ${
+              className={
                 state.isOffline
-                  ? 'btn-swift-primary'
-                  : 'bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50'
-              }`}
+                  ? 'pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[3px] border-2 border-[#1C1917] bg-[#14284B] px-3 py-1.5 font-mono text-[12px] font-extrabold text-[#FDE68A]'
+                  : BTN_STAMP
+              }
             >
-              <WifiOff size={15} aria-hidden="true" />
+              <WifiOff size={14} aria-hidden="true" />
               <span>Mode Offline: {state.isOffline ? 'AKTIF' : 'MATI'}</span>
             </button>
 
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-ink-primary ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={BTN_STAMP}
               onClick={() => onEvent({ type: 'RESET_DEMO' })}
             >
-              <RotateCcw size={15} aria-hidden="true" />
+              <RotateCcw size={14} aria-hidden="true" />
               <span>Reset State Awal</span>
             </button>
           </div>

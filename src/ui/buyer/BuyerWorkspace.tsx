@@ -15,19 +15,17 @@ import { TicketTimeline } from './TicketTimeline'
 
 interface Props {
   state: AppState
-  /** Real `Date.now()` from the shell clock. */
   now: number
-  /** Dispatches an event and returns the resulting state. */
   onEvent: (event: AppEvent) => AppState
   onCopySipetruk: (id: string) => void
   onToast: (toast: ToastDraft) => void
 }
 
 const TAB_META: Record<BuyerTab, { title: string; subtitle: string }> = {
-  paspor: { title: 'Paspor Rumah', subtitle: 'Masa retensi dan denah cacat unit Anda' },
-  lapor: { title: 'Lapor Cacat', subtitle: 'Tiga langkah: foto, lokasi, kirim' },
-  tiket: { title: 'Tiket Saya', subtitle: 'Pantau perbaikan dan verifikasi dua arah' },
-  profil: { title: 'Profil & BAST', subtitle: 'Kontrak serah terima dan cakupan garansi' },
+  paspor: { title: 'Lembar BAST & Denah', subtitle: 'Pegangan pembeli (kuning) dan titik lakban unit' },
+  lapor: { title: 'Formulir Lapor Cacat', subtitle: 'Tempel foto bukti dan tandai lakban di denah' },
+  tiket: { title: 'Berkas Tiket Unit', subtitle: 'Riwayat pengerjaan tukang dan paraf selesai' },
+  profil: { title: 'Pasal Garansi BAST', subtitle: 'Ketentuan retensi 90-180 hari dan kanal pemerintah' },
 }
 
 function Panel({ tab, active, children }: { tab: BuyerTab; active: BuyerTab; children: ReactNode }) {
@@ -45,8 +43,7 @@ function Panel({ tab, active, children }: { tab: BuyerTab; active: BuyerTab; chi
 }
 
 /**
- * Buyer PWA: a full-width mobile view that becomes a centered 430px phone viewport on wide screens.
- * The report flow stays mounted across tabs so a half-finished report is never lost.
+ * Buyer PWA styled as the physical Yellow Carbonless BAST Pad ("Lembar 3 Kuning").
  */
 export function BuyerWorkspace({ state, now, onEvent, onCopySipetruk, onToast }: Props) {
   const [tab, setTab] = useState<BuyerTab>('paspor')
@@ -72,7 +69,7 @@ export function BuyerWorkspace({ state, now, onEvent, onCopySipetruk, onToast }:
   const meta = TAB_META[tab]
 
   return (
-    <div className="buyer-root relative mx-auto min-h-dvh w-full max-w-[430px] bg-canvas md:shadow-[0_0_0_1px_rgba(15,23,42,0.1),0_30px_80px_-24px_rgba(15,23,42,0.4)]">
+    <div className="buyer-root ncr-sheet-yellow relative mx-auto min-h-dvh w-full max-w-[440px] border-x-2 border-[#78350F] md:rounded-[4px] md:border-2 md:shadow-[6px_6px_0_rgba(120,53,15,0.28)]">
       <BuyerHeader
         title={meta.title}
         subtitle={meta.subtitle}
@@ -81,7 +78,7 @@ export function BuyerWorkspace({ state, now, onEvent, onCopySipetruk, onToast }:
         onOpenScan={() => setScanOpen(true)}
       />
 
-      <main className="px-4 pb-[calc(208px+env(safe-area-inset-bottom))] md:pb-[calc(112px+env(safe-area-inset-bottom))]">
+      <main className="px-4 pt-3 pb-[calc(112px+env(safe-area-inset-bottom))]">
         <Panel tab="paspor" active={tab}>
           {tab === 'paspor' && (
             <PasporTab state={state} effectiveNow={effectiveNow} onCopy={onCopySipetruk} onOpenTicket={openTicket} />
