@@ -19,7 +19,7 @@ interface Props {
   ticketBadge: number
 }
 
-/** Floating glass tab bar, 12px above the bottom safe area, with a sliding active pill. */
+/** Docked tab bar printed like a legend strip; the active tab carries a blue rule that slides between cells. */
 export function FloatingTabBar({ active, onChange, ticketBadge }: Props) {
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const index = TABS.findIndex((t) => t.id === active)
@@ -36,19 +36,17 @@ export function FloatingTabBar({ active, onChange, ticketBadge }: Props) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="buyer-root fixed left-1/2 z-40 w-[calc(100%-24px)] max-w-[406px] -translate-x-1/2"
-      style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
+      className="buyer-root fixed left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t-[1.5px] border-[#0A1E52] bg-white"
+      style={{ bottom: 0, paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div role="tablist" aria-label="Menu Pembeli" onKeyDown={onKeyDown} className="glass-regular relative grid grid-cols-4 rounded-full p-1.5">
+      <div role="tablist" aria-label="Menu Pembeli" onKeyDown={onKeyDown} className="relative grid grid-cols-4">
         <span
           aria-hidden
-          className="absolute top-1.5 bottom-1.5 left-1.5 rounded-full"
+          className="absolute top-0 left-0 h-[4px] bg-[#0057FF]"
           style={{
-            width: 'calc((100% - 12px) / 4)',
-            background: 'rgba(15, 61, 110, 0.13)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 8px -2px rgba(15,61,110,0.25)',
+            width: '25%',
             transform: `translateX(${index * 100}%)`,
-            transition: 'transform 480ms var(--ease-spring)',
+            transition: 'transform 260ms var(--ease-spring)',
           }}
         />
         {TABS.map((tab, i) => {
@@ -67,22 +65,22 @@ export function FloatingTabBar({ active, onChange, ticketBadge }: Props) {
               aria-controls={`panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(tab.id)}
-              className="pressable relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-1"
-              style={{ color: selected ? '#0F3D6E' : '#475569' }}
+              className="relative flex min-h-[60px] flex-col items-center justify-center gap-1 border-r border-[#DCE3F3] px-1 last:border-r-0"
+              style={{ color: selected ? '#0057FF' : '#44557F', background: selected ? '#EEF3FF' : 'transparent' }}
             >
               <span className="relative">
                 <Icon size={22} strokeWidth={selected ? 2.4 : 2} aria-hidden />
                 {tab.id === 'tiket' && ticketBadge > 0 && (
                   <span
-                    className="absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-white tabular-nums"
-                    style={{ background: '#D70015' }}
+                    className="absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[2px] px-1 text-[11px] font-bold text-white tabular-nums"
+                    style={{ background: '#E30613' }}
                   >
                     {ticketBadge}
                     <span className="sr-only"> tiket menunggu konfirmasi</span>
                   </span>
                 )}
               </span>
-              <span className={`text-[11px] leading-none whitespace-nowrap ${selected ? 'font-bold' : 'font-semibold'}`}>{tab.label}</span>
+              <span className="text-[12px] leading-none font-bold whitespace-nowrap">{tab.label}</span>
             </button>
           )
         })}

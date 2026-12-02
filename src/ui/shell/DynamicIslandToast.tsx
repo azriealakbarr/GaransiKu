@@ -8,10 +8,10 @@ interface Props {
 }
 
 const TONE_COLOR: Record<ToastTone, string> = {
-  info: '#7DD3FC',
-  success: '#5EEAD4',
-  warning: '#FCD34D',
-  alert: '#FDA4AF',
+  info: '#B9CDFF',
+  success: '#B9CDFF',
+  warning: '#FDBFC2',
+  alert: '#F98F94',
 }
 
 function ToneIcon({ tone, text }: { tone: ToastTone; text: string }) {
@@ -60,9 +60,9 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
         aria-atomic="true"
         className="motion-reduce:transition-none"
         style={{
-          transform: open ? 'translateY(0) scale(1)' : 'translateY(-160%) scale(0.85)',
+          transform: open ? 'translateY(0)' : 'translateY(-160%)',
           opacity: open ? 1 : 0,
-          transition: 'transform 520ms var(--ease-spring), opacity 220ms ease',
+          transition: 'transform 320ms var(--ease-spring), opacity 220ms ease',
         }}
       >
         {shown && (
@@ -70,12 +70,10 @@ export function DynamicIslandToast({ toast, onDismiss }: Props) {
             type="button"
             onClick={onDismiss}
             aria-label={`${shown.text}. Ketuk untuk menutup`}
-            className="pointer-events-auto flex min-h-11 max-w-[min(92vw,460px)] items-center gap-2.5 rounded-full px-4 py-2.5 text-left text-[14px] font-semibold text-white"
+            className="pointer-events-auto flex min-h-11 max-w-[min(92vw,460px)] items-center gap-2.5 rounded-[4px] px-4 py-2.5 text-left text-[14px] font-semibold text-white"
             style={{
-              background: 'rgba(10, 14, 24, 0.94)',
-              backdropFilter: 'blur(20px) saturate(180%)',
-              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 30px -6px rgba(15,23,42,0.45)',
+              background: '#0A1E52',
+              boxShadow: '0 8px 20px -8px rgba(10,30,82,0.45)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >

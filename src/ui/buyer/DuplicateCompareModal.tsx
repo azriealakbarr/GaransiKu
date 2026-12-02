@@ -47,7 +47,7 @@ function Body({ ticket, allTickets, onClose }: { ticket: DefectTicket; allTicket
     <div className="flex flex-col gap-3 pb-1">
       <div
         className="flex items-start gap-2 rounded-2xl p-3 text-[14px] leading-snug font-bold tabular-nums"
-        style={{ color: '#C81E3A', background: 'rgba(255, 45, 85, 0.12)', border: '1px solid rgba(255, 45, 85, 0.30)' }}
+        style={{ color: '#BC0510', background: '#FFF1F1', border: '1.5px solid #E30613' }}
       >
         <AlertTriangle size={18} className="mt-px shrink-0" aria-hidden />
         <span>{`Terindikasi Kemiripan ${v.similarityPct}% dengan Tiket ${v.matchedTicketId ?? '-'}`}</span>

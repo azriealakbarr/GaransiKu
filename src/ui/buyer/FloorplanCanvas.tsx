@@ -21,7 +21,7 @@ const MAX_ZOOM = 3
 const ZOOM_STEP = 0.5
 const DRAG_THRESHOLD_PX = 5
 
-const WALL = '#1E293B'
+const WALL = '#1F2E57'
 
 function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefined }) {
   return (
@@ -33,7 +33,7 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
     >
       <defs>
         <pattern id="plan-grid" width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M5 0H0V5" fill="none" stroke="#E2E8F0" strokeWidth="0.15" />
+          <path d="M5 0H0V5" fill="none" stroke="#DCE3F3" strokeWidth="0.15" />
         </pattern>
       </defs>
       <rect width="100" height="100" fill="#FFFFFF" />
@@ -46,13 +46,13 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
           y={r.y}
           width={r.w}
           height={r.h}
-          fill={highlightRoom === r.label ? 'rgba(13, 148, 136, 0.16)' : '#F8FAFC'}
+          fill={highlightRoom === r.label ? 'rgba(0, 87, 255, 0.16)' : '#F5F7FD'}
           style={{ transition: 'fill 240ms ease' }}
         />
       ))}
 
       {/* Furniture and fixtures */}
-      <g fill="#FFFFFF" stroke="#94A3B8" strokeWidth="0.4">
+      <g fill="#FFFFFF" stroke="#8B9BC2" strokeWidth="0.4">
         {/* Kamar Depan bed */}
         <rect x="8" y="26" width="16" height="20" rx="1" />
         <rect x="9.5" y="27.5" width="5.5" height="4" rx="1" />
@@ -77,7 +77,7 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
       </g>
 
       {/* Windows */}
-      <g stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="butt">
+      <g stroke="#8AABFF" strokeWidth="1.8" strokeLinecap="butt">
         <path d="M14 6H28M42 6H52M4 62V80M14 94H28M46 94H62M96 18V36M96 66V72" />
       </g>
 
@@ -88,7 +88,7 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
       </g>
 
       {/* Door leaves and swing arcs */}
-      <g fill="none" stroke="#64748B" strokeWidth="0.35">
+      <g fill="none" stroke="#5D6E99" strokeWidth="0.35">
         <path d="M70 6V18M58 6A12 12 0 0 0 70 18" />
         <path d="M38 46H28M38 36A10 10 0 0 0 28 46" />
         <path d="M38 72H28M38 62A10 10 0 0 0 28 72" />
@@ -96,13 +96,13 @@ function PlanDrawing({ highlightRoom }: { highlightRoom: string | null | undefin
       </g>
 
       {/* Labels */}
-      <g fontFamily="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Plus Jakarta Sans', sans-serif" fontWeight="600" fill="#334155" textAnchor="middle">
+      <g fontFamily="'Barlow Condensed', sans-serif" fontWeight="700" fill="#33436B" textAnchor="middle" letterSpacing="0.15">
         <text x="21" y="14" fontSize="3">Kamar Depan</text>
         <text x="82" y="16" fontSize="3">Ruang Utama</text>
         <text x="21" y="58" fontSize="3">Kamar Belakang</text>
         <text x="51" y="61" fontSize="3">Dapur/Belakang</text>
         <text x="84" y="57" fontSize="2.6">Kamar Mandi</text>
-        <text x="50" y="3.4" fontSize="2.2" fill="#475569" letterSpacing="0.3">SISI DEPAN (TERAS)</text>
+        <text x="50" y="3.6" fontSize="2.6" fill="#44557F" letterSpacing="0.4">SISI DEPAN (TERAS)</text>
       </g>
     </svg>
   )
@@ -113,10 +113,12 @@ function PinGlyph({ ticket }: { ticket: DefectTicket }) {
   return <span className="text-[11px] leading-none font-extrabold">{SEVERITY_SHORT[ticket.severity]}</span>
 }
 
-function pinColors(ticket: DefectTicket): { bg: string; fg: string } {
-  if (ticket.status === 'RESOLVED') return { bg: '#34C759', fg: '#0F172A' }
-  const solid = SEVERITY_STYLE[ticket.severity].solid
-  return { bg: solid, fg: ticket.severity === 'MAJOR' ? '#0F172A' : '#FFFFFF' }
+/** Pins are printed stamps: fill weight tells P1 (solid red) from P2 (red outline) and P3 (blue outline). */
+function pinColors(ticket: DefectTicket): { bg: string; fg: string; border: string } {
+  if (ticket.status === 'RESOLVED') return { bg: '#0047D1', fg: '#FFFFFF', border: '#0A1E52' }
+  const s = SEVERITY_STYLE[ticket.severity]
+  if (ticket.severity === 'CRITICAL') return { bg: s.solid, fg: '#FFFFFF', border: '#0A1E52' }
+  return { bg: '#FFFFFF', fg: s.solid, border: s.border }
 }
 
 export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoom, onSelectTicket, onPick }: Props) {
@@ -222,10 +224,10 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white select-none ${
+        className={`relative aspect-square w-full overflow-hidden rounded-[2px] border border-[#0A1E52] bg-white select-none ${
           mode === 'pick' ? 'cursor-crosshair' : zoom > 1 ? (panning ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
-        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y', boxShadow: 'inset 0 0 0 1px rgba(15, 23, 42, 0.08)' }}
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
       >
         <div
           ref={planRef}
@@ -238,9 +240,8 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
         >
           <PlanDrawing highlightRoom={highlightRoom} />
 
-          {tickets.map((t, i) => {
+          {tickets.map((t) => {
             const colors = pinColors(t)
-            const halo = t.severity === 'CRITICAL' && t.status !== 'RESOLVED'
             const label = `Pin ${t.id}, ${t.title}, ${SEVERITY_LABEL[t.severity]}, ${STATUS_LABEL[t.status]}`
             const common = {
               left: `${clampPct(t.pin.xPct)}%`,
@@ -251,22 +252,14 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
             }
             const body = (
               <span
-                className="buyer-pin-drop relative flex h-[30px] w-[30px] items-center justify-center rounded-full"
+                className="buyer-pin-drop relative flex h-[30px] w-[30px] items-center justify-center rounded-[2px]"
                 style={{
                   background: colors.bg,
                   color: colors.fg,
-                  border: '2.5px solid #FFFFFF',
-                  boxShadow: '0 4px 10px rgba(15, 23, 42, 0.38), 0 1px 2px rgba(15, 23, 42, 0.25)',
-                  animationDelay: `${Math.min(i, 8) * 70}ms`,
+                  border: `2.5px solid ${colors.border}`,
+                  boxShadow: '0 2px 4px rgba(10, 30, 82, 0.3)',
                 }}
               >
-                {halo && (
-                  <span
-                    aria-hidden
-                    className="buyer-pin-halo absolute -inset-[2.5px] rounded-full"
-                    style={{ background: colors.bg }}
-                  />
-                )}
                 <span className="relative flex items-center justify-center">
                   <PinGlyph ticket={t} />
                 </span>
@@ -281,7 +274,7 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
                   e.stopPropagation()
                   onSelectTicket?.(t)
                 }}
-                className="absolute flex h-11 w-11 items-center justify-center rounded-full"
+                className="absolute flex h-11 w-11 items-center justify-center rounded-[2px]"
                 style={common}
               >
                 {body}
@@ -306,11 +299,11 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
             >
               <span
                 key="draft-pin"
-                className="buyer-pin-drop flex h-[30px] w-[30px] items-center justify-center rounded-full text-white"
+                className="buyer-pin-drop flex h-[30px] w-[30px] items-center justify-center rounded-[2px] text-white"
                 style={{
-                  background: 'linear-gradient(135deg, #5856D6, #0D9488)',
-                  border: '2.5px solid #FFFFFF',
-                  boxShadow: '0 4px 10px rgba(15, 23, 42, 0.38)',
+                  background: '#0057FF',
+                  border: '2.5px solid #0A1E52',
+                  boxShadow: '0 2px 4px rgba(10, 30, 82, 0.3)',
                 }}
               >
                 <MapPin size={16} aria-hidden />
@@ -323,7 +316,7 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
       <div
         role="group"
         aria-label="Kontrol zoom denah"
-        className="glass-ultra-thin absolute right-2 bottom-2 flex flex-col overflow-hidden rounded-full shadow-[0_6px_16px_-4px_rgba(15,23,42,0.25)]"
+        className="absolute right-2 bottom-2 flex flex-col overflow-hidden rounded-[2px] border-[1.5px] border-[#0A1E52] bg-white"
       >
         <button
           type="button"
@@ -357,7 +350,7 @@ export function FloorplanCanvas({ tickets, mode = 'view', draftPin, highlightRoo
         </button>
       </div>
       <div
-        className="glass-ultra-thin pointer-events-none absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[12px] font-semibold text-ink-primary tabular-nums"
+        className="pointer-events-none absolute bottom-2 left-2 rounded-[2px] border border-[#0A1E52] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-primary tabular-nums"
         aria-live="polite"
       >
         {`Zoom ${Math.round(zoom * 100)}%`}

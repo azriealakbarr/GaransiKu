@@ -50,13 +50,13 @@ export function AppShell({
   return (
     <div
       className={`flex min-h-dvh flex-col font-sans text-ink-primary ${
-        buyerSelfMain ? 'bg-canvas md:bg-[#E2E6EE]' : 'bg-canvas'
+        buyerSelfMain ? 'bg-canvas md:bg-[#DCE3F3]' : 'bg-canvas'
       }`}
     >
       <DynamicIslandToast toast={toast} onDismiss={onDismissToast} />
 
       {/* Top Simulation Context Header */}
-      <header className="border-b border-slate-900/10 bg-white">
+      <header className="border-b-[1.5px] border-[#0A1E52] bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <button
@@ -67,7 +67,7 @@ export function AppShell({
               <ArrowLeft size={16} aria-hidden="true" />
               <span>Halaman Produk</span>
             </button>
-            <span className="hidden text-[14px] font-extrabold text-[#0F3D6E] sm:inline">
+            <span className="font-display hidden text-[20px] font-bold text-[#0A1E52] uppercase sm:inline">
               GaransiKu • Ruang Simulasi
             </span>
           </div>
@@ -91,8 +91,8 @@ export function AppShell({
                   <span>{item.label}</span>
                   {item.badge > 0 && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
-                        active ? 'bg-white/22 text-white' : 'bg-[#0F3D6E]/12 text-[#0F3D6E]'
+                      className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                        active ? 'bg-white/22 text-white' : 'bg-[#0057FF]/12 text-[#0057FF]'
                       }`}
                     >
                       {item.badge}
@@ -106,7 +106,7 @@ export function AppShell({
           {/* Simulated Date & Offset Status */}
           <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-900/[0.05] px-3 py-1.5 font-mono font-semibold text-ink-primary tabular-nums">
-              <CalendarClock size={14} className="text-[#0F3D6E]" aria-hidden="true" />
+              <CalendarClock size={14} className="text-[#0057FF]" aria-hidden="true" />
               {formatDate(effectiveNow)}
             </span>
 
@@ -115,7 +115,7 @@ export function AppShell({
                 type="button"
                 onClick={() => onEvent({ type: 'RESET_DEMO' })}
                 title="Klik untuk reset simulasi waktu kembali ke hari ini"
-                className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-amber-600/30 bg-amber-500/14 px-3 py-1.5 font-mono text-[12px] font-bold text-[#9A4400] tabular-nums"
+                className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#E30613] bg-white px-3 py-1.5 font-mono text-[12px] font-bold text-[#BC0510] tabular-nums"
               >
                 <span>{`+${offsetDays} Hari`}</span>
                 <RotateCcw size={13} aria-hidden="true" />
@@ -123,7 +123,7 @@ export function AppShell({
             )}
 
             {state.isOffline && (
-              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-mono text-[12px] font-bold text-amber-200 tabular-nums">
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-[2px] bg-[#E30613] px-3 py-1.5 font-mono text-[12px] font-bold text-white tabular-nums">
                 <WifiOff size={13} aria-hidden="true" />
                 {`Offline (${state.offlineQueue.length})`}
               </span>

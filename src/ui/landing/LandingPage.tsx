@@ -7,15 +7,11 @@ import {
   Clock,
   CopyCheck,
   FastForward,
-  HardHat,
   Home,
-  Landmark,
   Layers,
   Menu,
   Play,
   RotateCcw,
-  ShieldCheck,
-  Smartphone,
   WifiOff,
   X,
 } from 'lucide-react'
@@ -34,6 +30,7 @@ import { SeverityBadge, SlaBadge } from '../buyer/badges'
 import { FloorplanCanvas } from '../buyer/FloorplanCanvas'
 import { STATUS_LABEL, formatShortDateTime, formatSlaCountdown } from '../buyer/format'
 import { PasporWalletCard } from '../buyer/PasporWalletCard'
+import { ClusterSiteplan, SiteplanLegend, plotStatusFor } from '../siteplan/ClusterSiteplan'
 
 interface Props {
   state: AppState
@@ -183,8 +180,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
   const [savedPerUnitRp, setSavedPerUnitRp] = useState<number>(SCENARIO_PRESETS[0].savedPerUnitRp)
   const [earlyResolutionPct, setEarlyResolutionPct] = useState<number>(SCENARIO_PRESETS[0].earlyResolutionPct)
 
+  const [heroUnitId, setHeroUnitId] = useState<string | null>(null)
+
   const effectiveNow = getEffectiveNow(state, now)
-  const activeUnit = getActiveUnit(state) ?? state.units[0]
+  const buyerUnit = getActiveUnit(state) ?? state.units[0]
+  const activeUnit = state.units.find((u) => u.sipetrukId === heroUnitId) ?? buyerUnit
   const warranty = getWarrantyStatus(activeUnit, effectiveNow)
   const activeDeveloper = state.developers.find((d) => d.id === activeUnit.developerId)
   const unitTickets = state.tickets.filter((t) => t.sipetrukId === activeUnit.sipetrukId)
@@ -213,12 +213,24 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
   // Conservative material debris estimate: ~85 kg puing bongkaran plester/atap/keramik dicegah per unit tertangani dini
   const avoidedDebrisTons = ((earlyHandledUnits * 85) / 1000).toFixed(1)
 
+  const clusterPlots = state.units
+    .filter((u) => u.projectName === buyerUnit.projectName)
+    .map((u) => plotStatusFor(u, state.tickets))
+  const buyerWarranty = getWarrantyStatus(buyerUnit, effectiveNow)
+  const buyerPins = state.tickets.filter((t) => t.sipetrukId === buyerUnit.sipetrukId).length
+  const heroTagNote = `${buyerWarranty.remainingDays}/${buyerWarranty.retentionDays} HARI \u00B7 ${buyerPins} PIN`
+  const selectHeroUnit = (unit: { sipetrukId: string }) => {
+    setHeroUnitId(unit.sipetrukId)
+    setSelectedHeroTicket(null)
+    document.getElementById('kavling-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   const previewTicket = selectedHeroTicket ?? unitTickets.find((t) => t.severity === 'CRITICAL') ?? unitTickets[0]
 
   return (
-    <div className="min-h-dvh bg-[#F2F2F7] text-ink-primary">
+    <div className="min-h-dvh bg-[#F3F6FD] text-ink-primary">
       {/* Top Sticky Navigation */}
-      <header className="glass-ultra-thin sticky top-0 z-40 border-b border-slate-900/8">
+      <header className="sticky top-0 z-40 border-b-[1.5px] border-[#0A1E52] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#beranda"
@@ -227,30 +239,17 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           >
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-              style={{
-                background: 'linear-gradient(145deg, #1A5494 0%, #0F3D6E 60%, #0B6E66 100%)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px -2px rgba(15,61,110,0.35)',
-              }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] bg-[#0057FF] text-white"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M3 10.5L12 3.5L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M9 14.5L11.2 16.7L15.5 12.2"
-                  stroke="#5EEAD4"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" stroke="currentColor" strokeWidth="1.8" />
+                <rect x="13" y="3" width="8" height="8" stroke="currentColor" strokeWidth="1.8" />
+                <rect x="3" y="13" width="8" height="8" stroke="currentColor" strokeWidth="1.8" />
+                <rect x="13" y="13" width="8" height="8" fill="#E30613" stroke="currentColor" strokeWidth="1.8" />
               </svg>
             </span>
             <span>
-              <span className="block text-[18px] leading-none font-extrabold tracking-tight text-[#0F3D6E]">
+              <span className="font-display block text-[24px] leading-none font-bold text-[#0A1E52]">
                 GaransiKu
               </span>
               <span className="mt-0.5 block text-[11px] font-semibold text-ink-secondary">
@@ -262,31 +261,31 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           <nav aria-label="Navigasi bagian halaman" className="hidden items-center gap-1 md:flex">
             <a
               href="#urgensi"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
+              className="min-h-11 px-3 py-2.5 text-[14px] font-bold text-ink-secondary underline-offset-[6px] transition-colors hover:text-[#0057FF] hover:underline"
             >
               Urgensi & Ekosistem
             </a>
             <a
               href="#alur-kerja"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
+              className="min-h-11 px-3 py-2.5 text-[14px] font-bold text-ink-secondary underline-offset-[6px] transition-colors hover:text-[#0057FF] hover:underline"
             >
               Alur A-Z
             </a>
             <a
               href="#arsitektur"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
+              className="min-h-11 px-3 py-2.5 text-[14px] font-bold text-ink-secondary underline-offset-[6px] transition-colors hover:text-[#0057FF] hover:underline"
             >
               Arsitektur
             </a>
             <a
               href="#simulasi-dampak"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
+              className="min-h-11 px-3 py-2.5 text-[14px] font-bold text-ink-secondary underline-offset-[6px] transition-colors hover:text-[#0057FF] hover:underline"
             >
               Hitungan Dampak
             </a>
             <a
               href="#faq"
-              className="min-h-11 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-ink-secondary transition-colors hover:bg-slate-900/5 hover:text-ink-primary"
+              className="min-h-11 px-3 py-2.5 text-[14px] font-bold text-ink-secondary underline-offset-[6px] transition-colors hover:text-[#0057FF] hover:underline"
             >
               FAQ
             </a>
@@ -346,176 +345,210 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
       </header>
 
       <main id="beranda">
-        {/* HERO SECTION: Asymmetric 7/5 Architectural Split */}
-        <section className="relative overflow-hidden border-b border-slate-900/8 bg-gradient-to-b from-white via-[#F6F8FB] to-[#F2F2F7] pt-8 pb-16 sm:pt-12 sm:pb-20">
+        {/* HERO: the cluster siteplan is the page's opening sheet */}
+        <section className="siteplan-paper border-b-[1.5px] border-[#0A1E52] pt-6 pb-10 sm:pt-10 sm:pb-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Left Column: Narrative, CTAs, Sourced Macro Facts */}
-              <div className="lg:col-span-7 lg:pt-2">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                  BTN Housingpreneur Batch 3 • Kategori Mahasiswa: Housing Innovation
-                </p>
-
-                <h1 className="mt-3 text-[34px] leading-[1.08] font-extrabold tracking-[-0.03em] text-[#0F172A] sm:text-[46px] lg:text-[52px]">
+            <div className="legend-box grid overflow-hidden lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+              {/* Legend panel, part 1: title and primary action */}
+              <div className="order-1 border-b-[1.5px] border-[#0A1E52] p-5 sm:p-7 lg:col-span-5 lg:row-start-1 lg:border-r-[1.5px] lg:border-b-0 lg:pb-0">
+                <h1 className="text-[36px] leading-[0.95] font-bold text-[#0A1E52] sm:text-[54px] lg:text-[60px]">
                   Rumah subsidi yang tetap layak setelah serah terima kunci.
                 </h1>
 
-                <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-secondary sm:text-[18px]">
-                  Pemerintah telah menjaga kelayakan konstruksi <strong className="font-semibold text-ink-primary">sebelum akad</strong> melalui SiPetruk.{' '}
-                  <strong className="font-semibold text-ink-primary">GaransiKu</strong> mengawal fase kritis{' '}
-                  <strong className="font-semibold text-ink-primary">90 hingga 180 hari masa pemeliharaan pasca-BAST</strong> lewat tiket perbaikan berbukti foto per ID Konstruksi, SLA tukang terukur, konfirmasi dua arah penghuni, dan sinyal kelayakan pelepasan dana retensi KPR bagi Bank BTN.
+                <p className="mt-5 hidden max-w-[60ch] sm:block text-[16px] leading-relaxed text-ink-secondary sm:text-[17px]">
+                  Pemerintah telah menjaga kelayakan konstruksi <strong className="font-bold text-ink-primary">sebelum akad</strong> melalui SiPetruk.{' '}
+                  <strong className="font-bold text-ink-primary">GaransiKu</strong> mengawal{' '}
+                  <strong className="font-bold text-ink-primary">90 hingga 180 hari masa pemeliharaan pasca-BAST</strong> lewat tiket perbaikan berbukti foto per ID Konstruksi, SLA tukang terukur, konfirmasi dua arah penghuni, dan sinyal kelayakan pelepasan dana retensi KPR bagi Bank BTN.
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">
                   <button
                     type="button"
                     onClick={() => onEnterSimulation('BUYER')}
-                    className="btn-swift-primary inline-flex min-h-12 items-center gap-2.5 px-6 py-3 text-[15px] font-bold"
+                    className="btn-swift-primary inline-flex min-h-12 items-center gap-2.5 px-6 py-3 text-[16px]"
                   >
                     <Play size={18} aria-hidden="true" />
                     <span>Buka Ruang Simulasi Interaktif</span>
                   </button>
                   <a
                     href="#alur-kerja"
-                    className="btn-swift-tinted inline-flex min-h-12 items-center px-5 py-3 text-[15px] font-bold"
+                    className="inline-flex min-h-12 items-center px-2 py-3 text-[15px] font-bold text-[#0057FF] underline underline-offset-4 hover:text-[#0047D1]"
                   >
                     Pelajari Cara Kerja A sampai Z
                   </a>
                 </div>
+              </div>
 
-                {/* Quick Role Jump Strip */}
-                <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
-                  <span className="font-semibold text-ink-secondary">Lompat langsung ke peran:</span>
-                  <button
-                    type="button"
-                    onClick={() => onEnterSimulation('BUYER')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
-                  >
-                    1. Pembeli MBR (PWA)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEnterSimulation('DEVELOPER')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
-                  >
-                    2. Developer Mitra
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEnterSimulation('BTN')}
-                    className="pressable min-h-11 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2 font-bold text-[#0F3D6E] shadow-2xs hover:bg-slate-50"
-                  >
-                    3. Eksekutif BTN
-                  </button>
+              {/* Legend panel, part 2: role shortcuts and the map key (sits under the map on phones) */}
+              <div className="order-3 p-5 sm:p-7 lg:col-span-5 lg:row-start-2 lg:border-r-[1.5px] lg:border-b-0 lg:pt-0">
+                <p className="mb-5 max-w-[60ch] sm:hidden text-[16px] leading-relaxed text-ink-secondary sm:text-[17px]">
+                  Pemerintah telah menjaga kelayakan konstruksi <strong className="font-bold text-ink-primary">sebelum akad</strong> melalui SiPetruk.{' '}
+                  <strong className="font-bold text-ink-primary">GaransiKu</strong> mengawal{' '}
+                  <strong className="font-bold text-ink-primary">90 hingga 180 hari masa pemeliharaan pasca-BAST</strong> lewat tiket perbaikan berbukti foto per ID Konstruksi, SLA tukang terukur, konfirmasi dua arah penghuni, dan sinyal kelayakan pelepasan dana retensi KPR bagi Bank BTN.
+                </p>
+                <div className="border-t border-[#C6D3F2] pt-4 lg:mt-6">
+                  <p className="text-[13px] font-bold text-ink-secondary">Lompat langsung ke peran:</p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-[14px]">
+                    <button
+                      type="button"
+                      onClick={() => onEnterSimulation('BUYER')}
+                      className="btn-swift-tinted min-h-11 px-3.5 py-2"
+                    >
+                      1. Pembeli MBR (PWA)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEnterSimulation('DEVELOPER')}
+                      className="btn-swift-tinted min-h-11 px-3.5 py-2"
+                    >
+                      2. Developer Mitra
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEnterSimulation('BTN')}
+                      className="btn-swift-tinted min-h-11 px-3.5 py-2"
+                    >
+                      3. Eksekutif BTN
+                    </button>
+                  </div>
                 </div>
 
-                {/* Real Sourced Statistics Strip */}
-                <dl className="mt-10 grid gap-4 border-t border-slate-900/10 pt-7 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Realisasi FLPP 2025</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#0F3D6E] tabular-nums">
-                      278.868 <span className="text-[15px] font-bold">unit</span>
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Senilai Rp34,64 triliun. Volume penyaluran tinggi menuntut pengawasan mutu pasca-akad (Sumber: BP Tapera / Bisnis.com).
-                    </p>
-                  </div>
+                <div className="mt-6 border-t border-[#C6D3F2] pt-4">
+                  <p className="font-display text-[15px] font-bold tracking-[0.06em] text-[#0A1E52] uppercase">Keterangan</p>
+                  <SiteplanLegend className="mt-2" showMine />
+                </div>
+              </div>
 
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Backlog Kelayakan Hunian</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#B25000] tabular-nums">
-                      24,03%
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Setara ~18,01 juta rumah tangga menghuni rumah belum layak, di samping 9,29 juta backlog kepemilikan (Sumber: BPS 2026).
-                    </p>
+              {/* The siteplan itself */}
+              <div className="order-2 flex flex-col border-b-[1.5px] border-[#0A1E52] bg-[#F3F6FD] lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:border-b-0">
+                <div className="sm:hidden">
+                  <ClusterSiteplan
+                    title={`Siteplan ${buyerUnit.projectName}, Blok A dan B. Ketuk kavling terpantau untuk membuka Paspor Rumah.`}
+                    plots={clusterPlots}
+                    highlightId={buyerUnit.sipetrukId}
+                    highlightNote={heroTagNote}
+                    roadName="Jl. Harmoni Raya"
+                    onSelect={selectHeroUnit}
+                    crop="west"
+                  />
+                </div>
+                <div className="hidden sm:block">
+                  <ClusterSiteplan
+                    title={`Siteplan ${buyerUnit.projectName}. Ketuk kavling terpantau untuk membuka Paspor Rumah.`}
+                    plots={clusterPlots}
+                    highlightId={buyerUnit.sipetrukId}
+                    highlightNote={heroTagNote}
+                    roadName="Jl. Harmoni Raya"
+                    onSelect={selectHeroUnit}
+                  />
+                </div>
+                {/* Drawing title block */}
+                <dl className="mt-auto grid grid-cols-2 border-t-[1.5px] border-[#0A1E52] bg-white text-[12px] sm:grid-cols-4">
+                  <div className="border-r border-[#C6D3F2] px-3 py-2">
+                    <dt className="text-ink-muted">Proyek</dt>
+                    <dd className="font-display text-[15px] font-bold text-ink-primary uppercase">{activeUnit.projectName}</dd>
                   </div>
-
-                  <div className="rounded-2xl bg-white/90 p-4 ring-1 ring-slate-900/6">
-                    <dt className="text-[12px] font-semibold text-ink-secondary">Jendela Kritis Pasca-BAST</dt>
-                    <dd className="mt-1 text-[26px] leading-tight font-extrabold tracking-tight text-[#0B6E66] tabular-nums">
-                      90-180 <span className="text-[15px] font-bold">hari</span>
-                    </dd>
-                    <p className="mt-1 text-[12px] leading-snug text-ink-secondary">
-                      Masa retensi pemeliharaan konstruksi dalam BAST/PKS tempat cacat awal wajib diperbaiki pengembang.
-                    </p>
+                  <div className="border-[#C6D3F2] px-3 py-2 sm:border-r">
+                    <dt className="text-ink-muted">Lokasi</dt>
+                    <dd className="font-bold text-ink-primary">{activeUnit.address.split(', ')[1] ?? activeUnit.address}</dd>
+                  </div>
+                  <div className="border-t border-r border-[#C6D3F2] px-3 py-2 sm:border-t-0">
+                    <dt className="text-ink-muted">Tipe unit</dt>
+                    <dd className="font-mono font-semibold text-ink-primary">{activeUnit.unitType}</dd>
+                  </div>
+                  <div className="border-t border-[#C6D3F2] px-3 py-2 sm:border-t-0">
+                    <dt className="text-ink-muted">Status data</dt>
+                    <dd className="font-bold text-[#0A1E52]">Data Simulasi Pilot</dd>
                   </div>
                 </dl>
               </div>
+            </div>
 
-              {/* Right Column: Live Interactive Instrument Preview */}
-              <div className="lg:col-span-5">
-                <div className="card-swift p-4 sm:p-5">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[11px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                        Pratinjau Interaktif Langsung
-                      </span>
-                      <h2 className="text-[16px] font-bold text-ink-primary">
-                        Paspor Rumah & Denah Cacat Tipe 36/60
-                      </h2>
-                    </div>
-                    <span className="rounded-full bg-slate-900/6 px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-secondary">
-                      Data Simulasi Pilot
-                    </span>
-                  </div>
+            {/* Sourced facts, printed as a plan's notes table */}
+            <dl className="mt-6 grid border-[1.5px] border-[#0A1E52] bg-white sm:grid-cols-3">
+              <div className="border-b border-[#C6D3F2] p-4 sm:border-r sm:border-b-0">
+                <dt className="text-[13px] font-bold text-ink-secondary">Realisasi FLPP 2025</dt>
+                <dd className="font-display mt-1 text-[34px] leading-none font-bold text-[#0057FF] tabular-nums">
+                  278.868 <span className="text-[18px]">unit</span>
+                </dd>
+                <p className="mt-2 text-[13px] leading-snug text-ink-secondary">
+                  Senilai Rp34,64 triliun. Volume penyaluran tinggi menuntut pengawasan mutu pasca-akad (Sumber: BP Tapera / Bisnis.com).
+                </p>
+              </div>
+              <div className="border-b border-[#C6D3F2] p-4 sm:border-r sm:border-b-0">
+                <dt className="text-[13px] font-bold text-ink-secondary">Backlog Kelayakan Hunian</dt>
+                <dd className="font-display mt-1 text-[34px] leading-none font-bold text-[#0A1E52] tabular-nums">24,03%</dd>
+                <p className="mt-2 text-[13px] leading-snug text-ink-secondary">
+                  Setara ~18,01 juta rumah tangga menghuni rumah belum layak, di samping 9,29 juta backlog kepemilikan (Sumber: BPS 2026).
+                </p>
+              </div>
+              <div className="p-4">
+                <dt className="text-[13px] font-bold text-ink-secondary">Jendela Kritis Pasca-BAST</dt>
+                <dd className="font-display mt-1 text-[34px] leading-none font-bold text-[#0A1E52] tabular-nums">
+                  90-180 <span className="text-[18px]">hari</span>
+                </dd>
+                <p className="mt-2 text-[13px] leading-snug text-ink-secondary">
+                  Masa retensi pemeliharaan konstruksi dalam BAST/PKS tempat cacat awal wajib diperbaiki pengembang (asumsi kerja, menunggu verifikasi regulasi).
+                </p>
+              </div>
+            </dl>
 
-                  <PasporWalletCard
-                    unit={activeUnit}
-                    warranty={warranty}
-                    developerName={activeDeveloper?.name ?? 'Developer Mitra BTN'}
-                    onCopy={onCopySipetruk}
-                  />
+            {/* Kavling detail sheet: the plot the map points at */}
+            <div id="kavling-detail" className="mt-6 scroll-mt-24 grid gap-0 border-[1.5px] border-[#0A1E52] bg-white lg:grid-cols-12">
+              <div className="border-b-[1.5px] border-[#0A1E52] p-4 sm:p-5 lg:col-span-5 lg:border-r-[1.5px] lg:border-b-0">
+                <h2 className="text-[24px] leading-tight font-bold text-ink-primary uppercase">
+                  {`Detail kavling ${activeUnit.address.split(',')[0].replace('Blok ', '')}`}
+                </h2>
+                <p className="mt-1 mb-4 text-[14px] text-ink-secondary">Paspor Rumah dan denah cacat Tipe 36/60. Data Simulasi Pilot.</p>
+                <PasporWalletCard
+                  unit={activeUnit}
+                  warranty={warranty}
+                  developerName={activeDeveloper?.name ?? 'Developer Mitra BTN'}
+                  onCopy={onCopySipetruk}
+                />
+              </div>
 
-                  <div className="mt-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-bold text-ink-primary">
-                        Ketuk pin pada denah untuk inspeksi tiket unit:
-                      </p>
-                      <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
-                        {`${unitTickets.length} titik tercatat`}
-                      </span>
-                    </div>
-
-                    <FloorplanCanvas
-                      tickets={unitTickets}
-                      mode="view"
-                      onSelectTicket={(ticket) => setSelectedHeroTicket(ticket)}
-                    />
-
-                    {previewTicket && (
-                      <div className="mt-3 rounded-2xl border border-slate-900/8 bg-[#F8FAFC] p-3.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[12px] font-bold text-ink-secondary">
-                              {previewTicket.id}
-                            </span>
-                            <SeverityBadge severity={previewTicket.severity} />
-                            <SlaBadge status={getTicketSlaStatus(previewTicket, effectiveNow)} />
-                          </div>
-                          <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
-                            {formatSlaCountdown(previewTicket, effectiveNow)}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-[14px] font-bold text-ink-primary">
-                          {`${previewTicket.title} (${previewTicket.room})`}
-                        </p>
-                        <div className="mt-2.5 flex items-center justify-between gap-2">
-                          <span className="text-[12px] text-ink-secondary">
-                            {`Status: ${STATUS_LABEL[previewTicket.status]}`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onEnterSimulation('BUYER')}
-                            className="btn-swift-accent min-h-11 px-3.5 py-2 text-[13px] font-bold"
-                          >
-                            Tindak Lanjuti di Simulasi
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+              <div className="p-4 sm:p-5 lg:col-span-7">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-[14px] font-bold text-ink-primary">Ketuk pin pada denah untuk inspeksi tiket unit:</p>
+                  <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
+                    {`${unitTickets.length} titik tercatat`}
+                  </span>
                 </div>
+
+                <FloorplanCanvas
+                  tickets={unitTickets}
+                  mode="view"
+                  onSelectTicket={(ticket) => setSelectedHeroTicket(ticket)}
+                />
+
+                {previewTicket && (
+                  <div className="mt-3 border-t-[1.5px] border-[#0A1E52] pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[12px] font-bold text-ink-secondary">{previewTicket.id}</span>
+                        <SeverityBadge severity={previewTicket.severity} />
+                        <SlaBadge status={getTicketSlaStatus(previewTicket, effectiveNow)} />
+                      </div>
+                      <span className="font-mono text-[12px] font-semibold text-ink-secondary tabular-nums">
+                        {formatSlaCountdown(previewTicket, effectiveNow)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[15px] font-bold text-ink-primary">
+                      {`${previewTicket.title} (${previewTicket.room})`}
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13px] text-ink-secondary">{`Status: ${STATUS_LABEL[previewTicket.status]}`}</span>
+                      <button
+                        type="button"
+                        onClick={() => onEnterSimulation('BUYER')}
+                        className="btn-swift-accent min-h-11 px-3.5 py-2 text-[14px]"
+                      >
+                        Tindak Lanjuti di Simulasi
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -526,10 +559,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-                  01 • Masalah Nyata & Posisi Ekosistem
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[34px]">
+                <h2 className="text-[34px] leading-[1.02] font-bold uppercase text-ink-primary sm:text-[46px]">
                   Mengapa rumah lolos akad masih sering mengalami renovasi dini?
                 </h2>
                 <p className="mt-4 text-[16px] leading-relaxed text-ink-secondary">
@@ -559,12 +589,12 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
 
               <div id="ekosistem" className="lg:col-span-7">
                 <div className="card-swift overflow-hidden">
-                  <div className="border-b border-slate-900/8 bg-[#0F3D6E] px-5 py-4 text-white sm:px-6">
+                  <div className="border-b border-slate-900/8 bg-[#0057FF] px-5 py-4 text-white sm:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-[17px] font-bold">
                         Matriks Posisi: Melengkapi Kanal Pemerintah yang Sudah Ada
                       </h3>
-                      <span className="rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold">
+                      <span className="rounded-[2px] bg-white/15 px-3 py-1 text-[12px] font-semibold">
                         Integrasi Non-Tumpang Tindih
                       </span>
                     </div>
@@ -576,14 +606,14 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-[14px]">
                       <thead>
-                        <tr className="border-b border-slate-900/10 bg-slate-50 text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
+                        <tr className="border-b border-slate-900/10 bg-slate-50 font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">
                           <th scope="col" className="px-5 py-3.5">
                             Sistem Eksisting
                           </th>
                           <th scope="col" className="px-5 py-3.5">
                             Fungsi Saat Ini
                           </th>
-                          <th scope="col" className="px-5 py-3.5 text-[#0B6E66]">
+                          <th scope="col" className="px-5 py-3.5 text-[#0047D1]">
                             Nilai Tambah GaransiKu
                           </th>
                         </tr>
@@ -611,13 +641,10 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
         </section>
 
         {/* SECTION 3: ALUR KERJA A SAMPAI Z + INTERACTIVE BEFORE/AFTER */}
-        <section id="alur-kerja" className="scroll-mt-20 border-y border-slate-900/8 bg-white py-16 sm:py-20">
+        <section id="alur-kerja" className="scroll-mt-20 border-y-[1.5px] border-[#0A1E52] bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                02 • Alur Operasional A sampai Z
-              </p>
-              <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
+              <h2 className="text-[34px] leading-[1.02] font-bold uppercase text-ink-primary sm:text-[46px]">
                 Lima tahap tertutup dari serah terima kunci hingga pelepasan dana retensi.
               </h2>
             </div>
@@ -628,16 +655,16 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                 {WORKFLOW_PHASES.map((phase, idx) => (
                   <li
                     key={phase.code}
-                    className=" relative rounded-2xl border border-slate-900/8 bg-[#F8FAFC] p-5 transition-colors hover:border-[#0F3D6E]/25"
+                    className=" relative rounded-2xl border border-slate-900/8 bg-[#F5F7FD] p-5 transition-colors hover:border-[#0057FF]/25"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-mono text-[12px] font-extrabold text-[#0F3D6E]">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0F3D6E] text-[11px] text-white tabular-nums">
+                      <span className="inline-flex items-center gap-2 font-mono text-[12px] font-extrabold text-[#0057FF]">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0057FF] text-[11px] text-white tabular-nums">
                           {idx + 1}
                         </span>
                         {phase.code}
                       </span>
-                      <span className="rounded-full bg-slate-900/6 px-3 py-1 text-[12px] font-semibold text-ink-secondary">
+                      <span className="rounded-[2px] bg-slate-900/6 px-3 py-1 text-[12px] font-semibold text-ink-secondary">
                         {phase.actor}
                       </span>
                     </div>
@@ -650,12 +677,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
               {/* Right Sticky Card: Live Draggable Two-Way Verification */}
               <div className="lg:sticky lg:top-24 lg:col-span-5">
                 <div className="card-swift p-5 sm:p-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-900/10 px-3 py-1 text-[12px] font-bold text-[#0B6E66]">
-                    <ShieldCheck size={15} aria-hidden="true" />
-                    Coba Geser Bukti Verifikasi Dua Arah
-                  </span>
-
-                  <h3 className="mt-3 text-[20px] leading-snug font-extrabold text-ink-primary">
+                  <h3 className="text-[28px] leading-tight font-bold text-ink-primary uppercase">
                     Developer tidak dapat menutup tiket secara sepihak.
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
@@ -697,14 +719,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
         </section>
 
         {/* SECTION 4: ARSITEKTUR SISTEM & KEAMANAN BUKTI (Blueprint Contrast Stage) */}
-        <section id="arsitektur" className="scroll-mt-20 bg-[#0B2948] py-16 text-white sm:py-20">
+        <section id="arsitektur" className="scroll-mt-20 bg-[#041C52] py-16 text-white sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#5EEAD4] uppercase">
-                  03 • Arsitektur Teknis & Integritas Bukti
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight sm:text-[36px]">
+                <h2 className="text-[34px] leading-[1.02] font-bold uppercase sm:text-[46px]">
                   Dirancang ringan untuk HP penghuni, deterministik untuk audit perbankan.
                 </h2>
               </div>
@@ -714,122 +733,114 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
             </div>
 
             {/* Inline SVG Architecture Blueprint */}
-            <div className="mt-10 overflow-hidden rounded-3xl border border-white/15 bg-[#0F355C] p-4 sm:p-6">
+            <div className="mt-10 overflow-hidden rounded-3xl border border-white/15 bg-[#0039A8] p-4 sm:p-6">
               <svg
                 viewBox="0 0 960 250"
                 className="h-auto w-full"
                 role="img"
                 aria-label="Diagram Arsitektur GaransiKu: dari PWA Pembeli Offline-First menuju Mesin Domain Verifikasi dHash dan SLA, terhubung ke ID Konstruksi SiPetruk, lalu menyuplai Dashboard Developer dan Analitik Risiko BTN"
               >
-                <defs>
-                  <pattern id="arch-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-                  </pattern>
-                </defs>
-                <rect width="960" height="250" rx="16" fill="url(#arch-grid)" />
+                
 
                 {/* Node 1: Buyer PWA */}
-                <rect x="24" y="38" width="210" height="174" rx="16" fill="#134373" stroke="#5EEAD4" strokeWidth="1.5" />
-                <text x="44" y="70" fill="#5EEAD4" fontFamily="monospace" fontSize="11" fontWeight="700">
+                <rect x="24" y="38" width="210" height="174" rx="2" fill="#0039A8" stroke="#B9CDFF" strokeWidth="1.5" />
+                <text x="44" y="70" fill="#B9CDFF" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">
                   LAPISAN LAPANGAN
                 </text>
-                <text x="44" y="95" fill="#FFFFFF" fontFamily="sans-serif" fontSize="16" fontWeight="700">
+                <text x="44" y="95" fill="#FFFFFF" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="16" fontWeight="700">
                   PWA Pembeli MBR
                 </text>
-                <text x="44" y="122" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="44" y="122" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Kamera langsung & pin denah
                 </text>
-                <text x="44" y="144" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="44" y="144" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Kanvas 9x8 dHash (64-bit)
                 </text>
-                <text x="44" y="166" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="44" y="166" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Antrean offline IndexedDB
                 </text>
-                <text x="44" y="188" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="44" y="188" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Kunci waktu foto capturedAt
                 </text>
 
                 {/* Connector 1 -> 2 */}
-                <path d="M234 125H308" stroke="#5EEAD4" strokeWidth="2.5" strokeDasharray="5 4" />
-                <polygon points="308,120 318,125 308,130" fill="#5EEAD4" />
+                <path d="M234 125H308" stroke="#B9CDFF" strokeWidth="2.5" strokeDasharray="5 4" />
+                <polygon points="308,120 318,125 308,130" fill="#B9CDFF" />
 
                 {/* Node 2: Core Engine */}
-                <rect x="320" y="24" width="310" height="202" rx="18" fill="#0A223D" stroke="#93C5FD" strokeWidth="1.8" />
-                <text x="342" y="56" fill="#93C5FD" fontFamily="monospace" fontSize="11" fontWeight="700">
+                <rect x="320" y="24" width="310" height="202" rx="2" fill="#041C52" stroke="#B9CDFF" strokeWidth="1.8" />
+                <text x="342" y="56" fill="#B9CDFF" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">
                   MESIN DOMAIN MURNI (SRC/CORE)
                 </text>
-                <text x="342" y="82" fill="#FFFFFF" fontFamily="sans-serif" fontSize="17" fontWeight="700">
+                <text x="342" y="82" fill="#FFFFFF" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="17" fontWeight="700">
                   Verifikasi, SLA & Paspor Unit
                 </text>
-                <rect x="342" y="96" width="266" height="32" rx="8" fill="rgba(13,148,136,0.25)" stroke="rgba(94,234,212,0.4)" />
-                <text x="354" y="116" fill="#5EEAD4" fontFamily="monospace" fontSize="12" fontWeight="700">
+                <rect x="342" y="96" width="266" height="32" rx="8" fill="rgba(0,87,255,0.25)" stroke="rgba(185,205,255,0.4)" />
+                <text x="354" y="116" fill="#B9CDFF" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="700">
                   Jangkar: ID Konstruksi SiPetruk
                 </text>
-                <text x="342" y="152" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
+                <text x="342" y="152" fill="#DCE3F3" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Jarak Hamming 64-bit (ambang duplikat 85%)
                 </text>
-                <text x="342" y="174" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
+                <text x="342" y="174" fill="#DCE3F3" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • Kalkulasi SLA P1 (3h), P2 (7h), P3 (14h)
                 </text>
-                <text x="342" y="196" fill="#E2E8F0" fontFamily="sans-serif" fontSize="12">
+                <text x="342" y="196" fill="#DCE3F3" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   • State machine penutupan dua arah
                 </text>
 
                 {/* Connectors 2 -> 3A & 3B */}
-                <path d="M630 85H704" stroke="#93C5FD" strokeWidth="2.2" />
-                <polygon points="704,80 714,85 704,90" fill="#93C5FD" />
-                <path d="M630 168H704" stroke="#FCD34D" strokeWidth="2.2" />
-                <polygon points="704,163 714,168 704,173" fill="#FCD34D" />
+                <path d="M630 85H704" stroke="#B9CDFF" strokeWidth="2.2" />
+                <polygon points="704,80 714,85 704,90" fill="#B9CDFF" />
+                <path d="M630 168H704" stroke="#FDBFC2" strokeWidth="2.2" />
+                <polygon points="704,163 714,168 704,173" fill="#FDBFC2" />
 
                 {/* Node 3A: Developer */}
-                <rect x="716" y="30" width="220" height="92" rx="14" fill="#134373" stroke="rgba(255,255,255,0.28)" />
-                <text x="734" y="56" fill="#93C5FD" fontFamily="monospace" fontSize="11" fontWeight="700">
+                <rect x="716" y="30" width="220" height="92" rx="2" fill="#0039A8" stroke="rgba(255,255,255,0.28)" />
+                <text x="734" y="56" fill="#B9CDFF" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">
                   MITRA PENGEMBANG
                 </text>
-                <text x="734" y="78" fill="#FFFFFF" fontFamily="sans-serif" fontSize="15" fontWeight="700">
+                <text x="734" y="78" fill="#FFFFFF" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="15" fontWeight="700">
                   Dashboard SLA Developer
                 </text>
-                <text x="734" y="100" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="734" y="100" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   Penugasan tukang & bukti After
                 </text>
 
                 {/* Node 3B: BTN */}
-                <rect x="716" y="134" width="220" height="92" rx="14" fill="#134373" stroke="#FCD34D" strokeWidth="1.4" />
-                <text x="734" y="160" fill="#FCD34D" fontFamily="monospace" fontSize="11" fontWeight="700">
+                <rect x="716" y="134" width="220" height="92" rx="2" fill="#0039A8" stroke="#FDBFC2" strokeWidth="1.4" />
+                <text x="734" y="160" fill="#FDBFC2" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700">
                   BANK PENYALUR KPR
                 </text>
-                <text x="734" y="182" fill="#FFFFFF" fontFamily="sans-serif" fontSize="15" fontWeight="700">
+                <text x="734" y="182" fill="#FFFFFF" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="15" fontWeight="700">
                   Analitik Agunan & Retensi BTN
                 </text>
-                <text x="734" y="204" fill="#CBD5E1" fontFamily="sans-serif" fontSize="12">
+                <text x="734" y="204" fill="#BFCBE6" fontFamily="Atkinson Hyperlegible, sans-serif" fontSize="12">
                   Skor 0-100, Early Warning & KYG
                 </text>
               </svg>
             </div>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#5EEAD4]">64-bit Perceptual dHash</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Deteksi Foto Daur Ulang</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Mencegah oknum memakai ulang foto perbaikan unit lain atau laporan ganda. Kemiripan visual dihitung per bit secara transparan dan dapat diperiksa berdampingan.
-                </p>
+            <dl className="mt-8 grid border-[1.5px] border-white/60 md:grid-cols-3">
+              <div className="border-b border-white/25 p-5 md:border-b-0 md:border-r">
+                <dt className="text-[22px] leading-tight font-bold uppercase" style={{ fontFamily: 'var(--font-display)' }}>Deteksi Foto Daur Ulang</dt>
+                <dd className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
+                  <span className="font-mono text-[12px] text-[#B9CDFF]">64-bit Perceptual dHash.</span> Mencegah oknum memakai ulang foto perbaikan unit lain atau laporan ganda. Kemiripan visual dihitung per bit secara transparan dan dapat diperiksa berdampingan.
+                </dd>
               </div>
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#93C5FD]">Anti-Hangus Masa Retensi</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Validasi Waktu Ambil Foto</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Jika warga memotret kerusakan pada hari ke-99 saat sinyal mati dan baru tersinkron pada hari ke-101, sistem tetap mengesahkan klaim berdasarkan waktu potret asli.
-                </p>
+              <div className="border-b border-white/25 p-5 md:border-b-0 md:border-r">
+                <dt className="text-[22px] leading-tight font-bold uppercase" style={{ fontFamily: 'var(--font-display)' }}>Validasi Waktu Ambil Foto</dt>
+                <dd className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
+                  <span className="font-mono text-[12px] text-[#B9CDFF]">Anti-Hangus Masa Retensi.</span> Jika warga memotret kerusakan pada hari ke-99 saat sinyal mati dan baru tersinkron pada hari ke-101, sistem tetap mengesahkan klaim berdasarkan waktu potret asli.
+                </dd>
               </div>
-              <div className="rounded-2xl border border-white/14 bg-white/[0.06] p-5">
-                <p className="font-mono text-[13px] font-bold text-[#FCD34D]">Aspek Keberlanjutan</p>
-                <h3 className="mt-1.5 text-[17px] font-bold">Cegah Bongkar-Muat Limbah</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
-                  Menutup rembesan pipa atau bocor atap dalam 3-7 hari pertama mencegah pelapukan rangka dan pembongkaran dinding masif yang menghasilkan puing konstruksi.
-                </p>
+              <div className="border-b border-white/25 p-5 md:border-b-0">
+                <dt className="text-[22px] leading-tight font-bold uppercase" style={{ fontFamily: 'var(--font-display)' }}>Cegah Bongkar-Muat Limbah</dt>
+                <dd className="mt-1.5 text-[14px] leading-relaxed text-slate-200">
+                  <span className="font-mono text-[12px] text-[#B9CDFF]">Aspek Keberlanjutan.</span> Menutup rembesan pipa atau bocor atap dalam 3-7 hari pertama mencegah pelapukan rangka dan pembongkaran dinding masif yang menghasilkan puing konstruksi.
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
         </section>
 
@@ -838,14 +849,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-3xl">
-                <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-                  04 • Transparansi Model Dampak & Skalabilitas
-                </p>
-                <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
+                <h2 className="text-[34px] leading-[1.02] font-bold uppercase text-ink-primary sm:text-[46px]">
                   Kalkulator skenario biaya kerusakan lanjutan yang dapat dihindari.
                 </h2>
               </div>
-              <span className="rounded-full border border-amber-700/25 bg-amber-500/12 px-3.5 py-1.5 text-[12px] font-bold text-[#9A4400]">
+              <span className="rounded-[2px] border border-amber-700/25 bg-amber-500/12 px-3.5 py-1.5 text-[12px] font-bold text-[#970611]">
                 Label Kejujuran Data: Estimasi Hipotetis Berbasis Asumsi Terbuka
               </span>
             </div>
@@ -874,12 +882,12 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
               <div className="mt-7 grid gap-8 lg:grid-cols-12">
                 {/* Sliders */}
                 <div className="space-y-5 lg:col-span-7">
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-2xl bg-[#F5F7FD] p-4 border border-[#C6D3F2]">
                     <div className="flex items-baseline justify-between gap-2">
                       <label htmlFor="input-units" className="text-[14px] font-bold text-ink-primary">
                         N: Jumlah unit rumah subsidi dalam cakupan
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[16px] font-extrabold text-[#0057FF] tabular-nums">
                         {`${intFmt.format(unitsCount)} unit`}
                       </span>
                     </div>
@@ -894,19 +902,19 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setUnitsCount(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-3 h-2 w-full accent-[#0057FF]"
                     />
                     <p className="mt-1 text-[12px] text-ink-secondary">
                       Dari skala pilot 50-100 unit hingga rekor realisasi FLPP 2025 (278.868 unit).
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-2xl bg-[#F5F7FD] p-4 border border-[#C6D3F2]">
                     <div className="flex items-baseline justify-between gap-2">
                       <label htmlFor="input-defect-rate" className="text-[14px] font-bold text-ink-primary">
                         p: Asumsi persentase unit mengalami cacat masa retensi
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[16px] font-extrabold text-[#0057FF] tabular-nums">
                         {`${defectRatePct}%`}
                       </span>
                     </div>
@@ -921,19 +929,19 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setDefectRatePct(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-3 h-2 w-full accent-[#0057FF]"
                     />
                     <p className="mt-1 text-[12px] text-ink-secondary">
                       Parameter hipotetis yang akan divalidasi langsung pada proyek pilot bulan ke-3 s.d. ke-5.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-2xl bg-[#F5F7FD] p-4 border border-[#C6D3F2]">
                     <div className="flex items-baseline justify-between gap-2">
                       <label htmlFor="input-saved-cost" className="text-[14px] font-bold text-ink-primary">
                         k: Selisih biaya jika kerusakan dibiarkan merembet dibanding perbaikan dini
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[16px] font-extrabold text-[#0057FF] tabular-nums">
                         {rupiahFmt.format(savedPerUnitRp)}
                       </span>
                     </div>
@@ -948,19 +956,19 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setSavedPerUnitRp(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-3 h-2 w-full accent-[#0057FF]"
                     />
                     <p className="mt-1 text-[12px] text-ink-secondary">
                       Estimasi penghematan bongkar plafon/dinding/keramik per unit bila ditangani pada gejala awal.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-slate-900/6">
+                  <div className="rounded-2xl bg-[#F5F7FD] p-4 border border-[#C6D3F2]">
                     <div className="flex items-baseline justify-between gap-2">
                       <label htmlFor="input-effectiveness" className="text-[14px] font-bold text-ink-primary">
                         e: Rasio cacat tertangani tuntas lebih dini berkat SLA & retensi
                       </label>
-                      <span className="font-mono text-[16px] font-extrabold text-[#0F3D6E] tabular-nums">
+                      <span className="font-mono text-[16px] font-extrabold text-[#0057FF] tabular-nums">
                         {`${earlyResolutionPct}%`}
                       </span>
                     </div>
@@ -975,15 +983,15 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                         setActivePresetId('custom')
                         setEarlyResolutionPct(Number(e.target.value))
                       }}
-                      className="mt-3 h-2 w-full accent-[#0F3D6E]"
+                      className="mt-3 h-2 w-full accent-[#0057FF]"
                     />
                   </div>
                 </div>
 
                 {/* Output Summary Card */}
-                <div className="flex flex-col justify-between rounded-3xl bg-[#0F3D6E] p-6 text-white lg:col-span-5">
+                <div className="flex flex-col justify-between rounded-3xl bg-[#0057FF] p-6 text-white lg:col-span-5">
                   <div>
-                    <div className="flex items-center gap-2 text-[#5EEAD4]">
+                    <div className="flex items-center gap-2 text-[#B9CDFF]">
                       <Calculator size={18} aria-hidden="true" />
                       <span className="font-mono text-[12px] font-bold uppercase">
                         Rumus: N × p × k × e
@@ -993,7 +1001,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                     <p className="mt-4 text-[13px] font-medium text-white/80">
                       Potensi biaya renovasi berat penghuni & kerusakan aset yang dicegah per tahun (estimasi hipotetis):
                     </p>
-                    <p className="mt-1.5 text-[32px] leading-tight font-extrabold tracking-tight text-white tabular-nums sm:text-[38px]">
+                    <p className="font-display mt-1.5 text-[40px] leading-none font-bold text-white tabular-nums sm:text-[52px]">
                       {rupiahFmt.format(avoidedCostRp)}
                     </p>
 
@@ -1004,7 +1012,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <dt className="text-white/80">Unit tuntas sebelum merembet</dt>
-                        <dd className="font-mono font-bold text-[#5EEAD4] tabular-nums">
+                        <dd className="font-mono font-bold text-[#B9CDFF] tabular-nums">
                           {`${intFmt.format(earlyHandledUnits)} unit`}
                         </dd>
                       </div>
@@ -1027,14 +1035,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
         {/* SECTION 6: PINTU MASUK RUANG SIMULASI JURI 3 PERAN + REKAYASA SKENARIO */}
         <section
           id="ruang-simulasi"
-          className="scroll-mt-20 border-t border-slate-900/8 bg-gradient-to-b from-white to-[#F2F2F7] py-16 sm:py-20"
+          className="scroll-mt-20 border-t-[1.5px] bg-[#F3F6FD] border-[#0A1E52] py-16 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="font-mono text-[12px] font-bold tracking-wider text-[#0B6E66] uppercase">
-                05 • Workspace Simulasi Interaktif 3 Peran
-              </p>
-              <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[36px]">
+              <h2 className="text-[34px] leading-[1.02] font-bold uppercase text-ink-primary sm:text-[46px]">
                 Uji langsung seluruh siklus sistem lengkap dengan rekayasa waktu dan kondisi lapangan.
               </h2>
               <p className="mt-3 text-[16px] leading-relaxed text-ink-secondary">
@@ -1043,13 +1048,13 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
             </div>
 
             {/* 4 Simulation Engineering Features Strip */}
-            <div className="mt-8 rounded-2xl border border-slate-900/10 bg-[#F8FAFC] p-5">
-              <p className="text-[13px] font-extrabold tracking-wide text-[#0F3D6E] uppercase">
-                Panel Rekayasa Simulasi Juri yang Tersedia di Dalam Workspace:
+            <div className="mt-8 rounded-2xl border border-slate-900/10 bg-[#F5F7FD] p-5">
+              <p className="font-display text-[18px] font-bold text-[#0A1E52] uppercase">
+                Panel Rekayasa Simulasi Juri yang Tersedia di Dalam Workspace
               </p>
               <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F3D6E]/10 text-[#0F3D6E]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0057FF]/10 text-[#0057FF]">
                     <FastForward size={18} aria-hidden="true" />
                   </span>
                   <div>
@@ -1061,7 +1066,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600/12 text-[#C81E3A]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600/12 text-[#BC0510]">
                     <CopyCheck size={18} aria-hidden="true" />
                   </span>
                   <div>
@@ -1073,7 +1078,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700/12 text-[#0B6E66]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700/12 text-[#0047D1]">
                     <WifiOff size={18} aria-hidden="true" />
                   </span>
                   <div>
@@ -1101,19 +1106,17 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
             {/* 3 Role Launch Cards (Varied Hierarchy: Featured Buyer + 2 Desktop Consoles) */}
             <div className="mt-8 grid gap-6 lg:grid-cols-12">
               {/* Role 1: Pembeli MBR */}
-              <article className="card-swift flex flex-col justify-between border-2 border-[#0B6E66]/25 p-6 lg:col-span-5">
+              <article className="flex flex-col justify-between border-[1.5px] border-[#0A1E52] bg-white p-6 lg:col-span-5">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B6E66] text-white">
-                      <Smartphone size={22} aria-hidden="true" />
-                    </span>
-                    <span className="rounded-full bg-teal-900/10 px-3 py-1 font-mono text-[12px] font-bold text-[#0B6E66] tabular-nums">
+                    <span aria-hidden="true" className="font-display inline-flex h-11 w-11 items-center justify-center border-[1.5px] border-[#0A1E52] bg-white text-[24px] font-bold text-[#0A1E52]">1</span>
+                    <span className="rounded-[2px] bg-teal-900/10 px-3 py-1 font-mono text-[12px] font-bold text-[#0047D1] tabular-nums">
                       {`Sisa ${warranty.remainingDays}/${warranty.retentionDays} Hari Retensi`}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 text-[22px] font-extrabold text-ink-primary">
-                    1. Portal Pembeli MBR (PWA Mobile)
+                  <h3 className="mt-4 text-[26px] leading-tight font-bold text-ink-primary uppercase">
+                    Portal Pembeli MBR (PWA Mobile)
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
                     Antarmuka warga penerima rumah subsidi: cek Kartu Paspor SiPetruk, ketuk pin cacat di Denah Tipe 36/60, kirim laporan 3 langkah dengan pemindaian keaslian foto, dan konfirmasi hasil kerja tukang.
@@ -1121,11 +1124,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
 
                   <ul className="mt-4 space-y-2 text-[13px] font-medium text-ink-primary">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="shrink-0 text-[#0B6E66]" aria-hidden="true" />
+                      <CheckCircle2 size={16} className="shrink-0 text-[#0047D1]" aria-hidden="true" />
                       <span>{`Unit aktif: ${activeUnit.sipetrukId} (${activeUnit.projectName})`}</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 size={16} className="shrink-0 text-[#0B6E66]" aria-hidden="true" />
+                      <CheckCircle2 size={16} className="shrink-0 text-[#0047D1]" aria-hidden="true" />
                       <span className="tabular-nums">
                         {`${awaitingBuyerTotal} tiket siap diuji pada slider Sebelum/Sesudah`}
                       </span>
@@ -1149,25 +1152,23 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                 <article className="card-swift flex flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F3D6E] text-white">
-                        <HardHat size={22} aria-hidden="true" />
-                      </span>
+                      <span aria-hidden="true" className="font-display inline-flex h-11 w-11 items-center justify-center border-[1.5px] border-[#0A1E52] bg-white text-[24px] font-bold text-[#0A1E52]">2</span>
                       <span
-                        className="rounded-full px-3 py-1 font-mono text-[12px] font-bold tabular-nums"
-                        style={{ color: '#D70015', background: 'rgba(255, 59, 48, 0.12)' }}
+                        className="rounded-[2px] px-3 py-1 font-mono text-[12px] font-bold tabular-nums"
+                        style={{ color: '#BC0510', background: '#FFF1F1', border: '1.5px solid #E30613' }}
                       >
                         {`${openCriticalTotal} P1 Kritis Terbuka`}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-[20px] font-extrabold text-ink-primary">
-                      2. Dashboard Developer Mitra
+                    <h3 className="mt-4 text-[24px] leading-tight font-bold text-ink-primary uppercase">
+                      Dashboard Developer Mitra
                     </h3>
                     <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
                       Meja kerja operasional pengembang: pantau antrean SLA lintas blok, tugaskan tukang lapangan, unggah bukti perbaikan After, dan cek syarat pencairan dana retensi.
                     </p>
 
-                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-[12px]">
+                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F5F7FD] p-3 text-[12px]">
                       <div>
                         <dt className="text-ink-secondary">Total Tiket Sistem</dt>
                         <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-ink-primary tabular-nums">
@@ -1197,25 +1198,23 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
                 <article className="card-swift flex flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-600 text-white">
-                        <Landmark size={22} aria-hidden="true" />
-                      </span>
-                      <span className="rounded-full bg-amber-500/14 px-3 py-1 font-mono text-[12px] font-bold text-[#B25000] tabular-nums">
+                      <span aria-hidden="true" className="font-display inline-flex h-11 w-11 items-center justify-center border-[1.5px] border-[#0A1E52] bg-white text-[24px] font-bold text-[#0A1E52]">3</span>
+                      <span className="rounded-[2px] bg-amber-500/14 px-3 py-1 font-mono text-[12px] font-bold text-[#970611] tabular-nums">
                         {`${earlyWarnings.length} Peringatan Dini`}
                       </span>
                     </div>
 
-                    <h3 className="mt-4 text-[20px] font-extrabold text-ink-primary">
-                      3. Dashboard Risiko & Agunan BTN
+                    <h3 className="mt-4 text-[24px] leading-tight font-bold text-ink-primary uppercase">
+                      Dashboard Risiko & Agunan BTN
                     </h3>
                     <p className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
                       Konsol eksekutif perbankan: pantau Early Warning lonjakan cacat struktural, peta mutu proyek per Kanwil, dan Skor Mutu Developer untuk keputusan pelepasan retensi & KYG.
                     </p>
 
-                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F8FAFC] p-3 text-[12px]">
+                    <dl className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F5F7FD] p-3 text-[12px]">
                       <div>
                         <dt className="text-ink-secondary">Siap Lepas Retensi</dt>
-                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-[#007A3D] tabular-nums">
+                        <dd className="mt-0.5 font-mono text-[15px] font-extrabold text-[#0047D1] tabular-nums">
                           {`${scorecards.filter((s) => s.retentionReleaseEligible).length} dari ${scorecards.length}`}
                         </dd>
                       </div>
@@ -1243,12 +1242,9 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
         </section>
 
         {/* SECTION 7: PRODUCT-SPECIFIC FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t border-slate-900/8 bg-white py-16 sm:py-20">
+        <section id="faq" className="scroll-mt-20 border-t-[1.5px] border-[#0A1E52] bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <p className="font-mono text-[12px] font-bold tracking-wider text-[#0F3D6E] uppercase">
-              06 • Tanya Jawab Regulasi, Bisnis & Teknis
-            </p>
-            <h2 className="mt-2 text-[28px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[34px]">
+            <h2 className="text-[34px] leading-[1.02] font-bold uppercase text-ink-primary sm:text-[46px]">
               Pertanyaan krusial seputar implementasi GaransiKu.
             </h2>
 
@@ -1256,7 +1252,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
               {FAQ_ITEMS.map((item) => (
                 <details
                   key={item.q}
-                  className="group rounded-2xl border border-slate-900/10 bg-[#F8FAFC] px-5 py-4 open:bg-white open:shadow-sm"
+                  className="group rounded-2xl border border-slate-900/10 bg-[#F5F7FD] px-5 py-4 open:bg-white open:shadow-sm"
                 >
                   <summary className="flex min-h-11 list-none items-center justify-between gap-4 text-[16px] font-bold text-ink-primary">
                     <span>{item.q}</span>
@@ -1277,11 +1273,11 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
       </main>
 
       {/* Footer Landmark */}
-      <footer className="border-t border-slate-900/10 bg-[#0F172A] py-12 text-slate-300">
+      <footer className="border-t border-slate-900/10 bg-[#0A1E52] py-12 text-slate-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
             <div>
-              <p className="text-[18px] font-extrabold text-white">GaransiKu</p>
+              <p className="font-display text-[26px] font-bold text-white">GaransiKu</p>
               <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-slate-300">
                 Purwarupa fungsional untuk kompetisi <strong className="text-white">BTN Housingpreneur Batch 3 (2026)</strong>, Kelompok Mahasiswa, Kategori Housing Innovation. Seluruh nama pengembang dan tiket di dalam ruang simulasi adalah data simulasi pilot.
               </p>
@@ -1305,7 +1301,7 @@ export function LandingPage({ state, now, onEnterSimulation, onCopySipetruk }: P
               <button
                 type="button"
                 onClick={() => onEnterSimulation('BTN')}
-                className="pressable min-h-11 rounded-xl bg-[#0E7C72] px-4 py-2 text-[13px] font-bold text-white hover:brightness-110"
+                className="pressable min-h-11 rounded-xl bg-[#0047D1] px-4 py-2 text-[13px] font-bold text-white hover:brightness-110"
               >
                 Simulasi Bank BTN
               </button>

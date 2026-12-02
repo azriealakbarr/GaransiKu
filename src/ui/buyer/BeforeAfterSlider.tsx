@@ -67,8 +67,8 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
-      className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-xl bg-slate-200 select-none"
-      style={{ touchAction: 'pan-y', boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}
+      className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-[2px] border-[1.5px] border-[#0A1E52] bg-slate-200 select-none"
+      style={{ touchAction: 'pan-y' }}
     >
       <img src={rightSrc} alt={rightAlt} width={640} height={480} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
       <img
@@ -82,8 +82,8 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
       />
 
       <div
-        className="pointer-events-none absolute inset-y-0 w-0.5 bg-white"
-        style={{ left: `${pos}%`, transform: 'translateX(-50%)', boxShadow: '0 0 0 1px rgba(15,23,42,0.25), 0 0 12px rgba(0,0,0,0.3)' }}
+        className="pointer-events-none absolute inset-y-0 w-[3px] bg-white"
+        style={{ left: `${pos}%`, transform: 'translateX(-50%)', boxShadow: '0 0 0 1px #0A1E52' }}
       />
       <div
         role="slider"
@@ -95,22 +95,23 @@ export function BeforeAfterSlider({ leftSrc, rightSrc, leftLabel, rightLabel, le
         aria-valuenow={rounded}
         aria-valuetext={`${rounded}% menampilkan ${leftLabel}, ${100 - rounded}% menampilkan ${rightLabel}`}
         onKeyDown={onKeyDown}
-        className="absolute top-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink-primary"
+        className="absolute top-1/2 flex h-11 w-11 items-center justify-center rounded-[2px] border-[1.5px] border-[#0A1E52] bg-white text-ink-primary"
         style={{
           left: `${pos}%`,
-          transform: `translate(-50%, -50%) scale(${dragging ? 1.12 : 1})`,
-          transition: 'transform 220ms var(--ease-spring)',
-          boxShadow: '0 4px 14px rgba(15,23,42,0.4), 0 0 0 1px rgba(15,23,42,0.1)',
+          transform: 'translate(-50%, -50%)',
+          background: dragging ? '#0057FF' : '#FFFFFF',
+          color: dragging ? '#FFFFFF' : '#0A1E52',
+          transition: 'background-color 140ms ease',
         }}
       >
         <ChevronsLeftRight size={22} aria-hidden />
       </div>
 
-      <span className="glass-ultra-thin pointer-events-none absolute top-2 left-2 flex max-w-[46%] flex-col rounded-2xl px-2.5 py-1 text-ink-primary">
+      <span className="pointer-events-none absolute top-2 left-2 flex max-w-[46%] flex-col rounded-[2px] bg-[#0A1E52] px-2 py-1 text-white">
         <span className="text-[12px] leading-tight font-bold">{leftLabel}</span>
         <span className="font-mono text-[11px] leading-tight font-semibold tabular-nums">{leftTime}</span>
       </span>
-      <span className="glass-ultra-thin pointer-events-none absolute top-2 right-2 flex max-w-[46%] flex-col items-end rounded-2xl px-2.5 py-1 text-ink-primary">
+      <span className="pointer-events-none absolute top-2 right-2 flex max-w-[46%] flex-col items-end rounded-[2px] bg-[#0057FF] px-2 py-1 text-white">
         <span className="text-[12px] leading-tight font-bold">{rightLabel}</span>
         <span className="font-mono text-[11px] leading-tight font-semibold tabular-nums">{rightTime}</span>
       </span>

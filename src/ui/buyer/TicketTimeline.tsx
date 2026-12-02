@@ -86,7 +86,7 @@ export function TicketTimeline({ state, effectiveNow, onEvent, onToast, focus }:
                   <p className="truncate text-[15px] font-semibold">{q.draft.title ?? q.draft.category}</p>
                   <p className="text-[12px] text-ink-secondary tabular-nums">{`${q.draft.room} \u2022 foto diambil ${formatShortDateTime(q.capturedAt)}`}</p>
                 </div>
-                <span className="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold" style={{ color: '#B25000', background: 'rgba(255, 149, 0, 0.14)' }}>
+                <span className="shrink-0 rounded-[2px] px-2.5 py-0.5 text-[12px] font-bold" style={{ color: '#970611', background: '#FFF1F1', border: '1.5px solid #E30613' }}>
                   Menunggu sinyal
                 </span>
               </li>
@@ -166,7 +166,7 @@ function TicketRow({ ticket: t, first, effectiveNow, expanded, onToggle, onCompa
           width={48}
           height={48}
           className="h-12 w-12 shrink-0 rounded-xl object-cover"
-          style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}
+          style={{ boxShadow: 'inset 0 0 0 1px #C6D3F2' }}
         />
         <span className="min-w-0 flex-1">
           <span className="block font-mono text-[12px] font-bold text-ink-secondary">{t.id}</span>
@@ -187,17 +187,17 @@ function TicketRow({ ticket: t, first, effectiveNow, expanded, onToggle, onCompa
       {flagged && (
         <div
           className="mx-4 mb-3 flex flex-wrap items-center gap-2 rounded-2xl p-3"
-          style={{ background: 'rgba(255, 45, 85, 0.12)', border: '1px solid rgba(255, 45, 85, 0.30)' }}
+          style={{ background: '#FFF1F1', border: '1.5px solid #E30613' }}
         >
-          <p className="flex min-w-0 flex-1 items-start gap-1.5 text-[13px] leading-snug font-bold tabular-nums" style={{ color: '#C81E3A' }}>
+          <p className="flex min-w-0 flex-1 items-start gap-1.5 text-[13px] leading-snug font-bold tabular-nums" style={{ color: '#BC0510' }}>
             <AlertTriangle size={16} className="mt-px shrink-0" aria-hidden />
             <span>{`Kemiripan ${photo.verification.similarityPct}% dengan Tiket ${photo.verification.matchedTicketId ?? '-'}`}</span>
           </p>
           <button
             type="button"
             onClick={onCompare}
-            className="pressable min-h-11 shrink-0 rounded-[14px] px-3.5 text-[14px] font-bold"
-            style={{ background: 'rgba(200, 30, 58, 0.12)', color: '#C81E3A' }}
+            className="pressable min-h-11 shrink-0 rounded-[4px] px-3.5 text-[14px] font-bold"
+            style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#BC0510' }}
           >
             Bandingkan Foto
           </button>
@@ -240,15 +240,15 @@ function StatusTimeline({ ticket: t }: { ticket: DefectTicket }) {
                 <span
                   aria-hidden
                   className="absolute top-7 bottom-0 left-[11px] w-0.5"
-                  style={{ background: i < current || t.status === 'RESOLVED' ? '#0D9488' : '#CBD5E1' }}
+                  style={{ background: i < current || t.status === 'RESOLVED' ? '#0057FF' : '#BFCBE6' }}
                 />
               )}
               <span
                 aria-hidden
-                className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px]"
                 style={{
-                  background: done ? '#0F766E' : isCurrent ? '#FFFFFF' : '#FFFFFF',
-                  border: done ? 'none' : isCurrent ? '3px solid #0F3D6E' : '2px solid #94A3B8',
+                  background: done ? '#0047D1' : isCurrent ? '#FFFFFF' : '#FFFFFF',
+                  border: done ? 'none' : isCurrent ? '3px solid #0057FF' : '2px solid #8B9BC2',
                   color: '#FFFFFF',
                 }}
               >
@@ -300,8 +300,8 @@ function ComparisonCard({ ticket: t, onConfirm, onReject }: { ticket: DefectTick
         <button
           type="button"
           onClick={onReject}
-          className="pressable min-h-12 rounded-[14px] px-2 text-[15px] font-bold"
-          style={{ background: 'rgba(255, 59, 48, 0.12)', color: '#D70015' }}
+          className="pressable min-h-12 rounded-[4px] px-2 text-[15px] font-bold"
+          style={{ background: '#FFF1F1', border: '1.5px solid #E30613', color: '#BC0510' }}
         >
           Ajukan Ulang
         </button>
@@ -342,7 +342,7 @@ function RejectSheet({ ticket, onClose, onSubmit }: { ticket: DefectTicket | nul
               type="button"
               aria-pressed={reason === p}
               onClick={() => setReason(p)}
-              className={`pressable min-h-11 rounded-full px-3.5 text-[14px] font-semibold ${reason === p ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
+              className={`pressable min-h-11 rounded-[2px] px-3.5 text-[14px] font-semibold ${reason === p ? 'btn-swift-primary' : 'btn-swift-tinted'}`}
             >
               {p}
             </button>

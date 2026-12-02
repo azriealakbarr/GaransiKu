@@ -38,12 +38,12 @@ export function PasporTab({ state, effectiveNow, onCopy, onOpenTicket }: Props) 
       <section aria-labelledby="denah-title" className="card-swift p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="denah-title" className="text-[19px] font-bold tracking-[-0.02em]">
+            <h2 id="denah-title" className="text-[19px] font-bold tracking-normal">
               Denah Rumah
             </h2>
             <p className="mt-0.5 text-[13px] text-ink-secondary">{`Tipe ${unit.unitType} \u2022 Ketuk pin untuk melihat detail`}</p>
           </div>
-          <span className="shrink-0 rounded-full bg-slate-900/[0.07] px-2.5 py-1 text-[12px] font-bold text-ink-primary tabular-nums">
+          <span className="shrink-0 rounded-[2px] bg-slate-900/[0.07] px-2.5 py-1 text-[12px] font-bold text-ink-primary tabular-nums">
             {`${active.length} aktif`}
           </span>
         </div>
@@ -62,8 +62,8 @@ export function PasporTab({ state, effectiveNow, onCopy, onOpenTicket }: Props) 
             <li key={s} className="flex items-center gap-1.5">
               <span
                 aria-hidden
-                className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
-                style={{ background: SEVERITY_STYLE[s].solid, boxShadow: '0 0 0 1px rgba(15,23,42,0.25)' }}
+                className="inline-block h-3.5 w-3.5 rounded-[1px] border-[1.5px] border-[#0A1E52]"
+                style={{ background: SEVERITY_STYLE[s].solid }}
               />
               {SEVERITY_SHORT[s]}
             </li>
@@ -71,8 +71,8 @@ export function PasporTab({ state, effectiveNow, onCopy, onOpenTicket }: Props) 
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white"
-              style={{ background: '#34C759', boxShadow: '0 0 0 1px rgba(15,23,42,0.25)' }}
+              className="inline-block h-3.5 w-3.5 rounded-[1px] border-[1.5px] border-[#0A1E52]"
+              style={{ background: '#0057FF' }}
             />
             Selesai
           </li>

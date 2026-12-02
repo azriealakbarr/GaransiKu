@@ -36,13 +36,13 @@ export function DemoControlBar({
 
   if (hiddenForScreenshot) {
     return (
-      <div className="border-b border-slate-900/8 bg-[#F8FAFC] px-4 py-1.5 text-right sm:px-6 lg:px-8">
+      <div className="border-b border-slate-900/8 bg-[#F5F7FD] px-4 py-1.5 text-right sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <button
             type="button"
             onClick={onToggleScreenshotMode}
             aria-label="Tampilkan kembali panel Rekayasa Simulasi Juri"
-            className="pressable min-h-9 rounded-lg bg-slate-900/6 px-3 py-1 text-[12px] font-bold text-[#0F3D6E] hover:bg-slate-900/10"
+            className="pressable min-h-11 rounded-lg bg-slate-900/6 px-3 py-1 text-[12px] font-bold text-[#0057FF] hover:bg-slate-900/10"
           >
             Tampilkan Panel Simulasi Juri
           </button>
@@ -63,7 +63,7 @@ export function DemoControlBar({
   return (
     <section
       aria-label="Rekayasa Simulasi Juri"
-      className="border-b border-slate-900/10 bg-[#EEF2F7]"
+      className="border-b-[1.5px] border-[#0A1E52] bg-[#F3F6FD]"
     >
       <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -72,7 +72,7 @@ export function DemoControlBar({
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="demo-control-panel"
-            className="pressable inline-flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-[12px] font-extrabold tracking-wider text-[#0F3D6E] uppercase"
+            className="pressable font-display inline-flex min-h-11 items-center gap-2 rounded-[2px] px-2.5 text-[16px] font-bold text-[#0A1E52] uppercase"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
             <span>Panel Rekayasa Simulasi Juri (Waktu, Mode Offline, Duplikasi & Reset)</span>
@@ -94,7 +94,7 @@ export function DemoControlBar({
           <div id="demo-control-panel" className="mt-2 flex flex-wrap items-center gap-2 pb-1">
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={`${BTN_BASE} bg-white text-[#0057FF] border border-[#C6D3F2] hover:bg-slate-50`}
               onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 7 * DAY_MS })}
             >
               <FastForward size={15} aria-hidden="true" />
@@ -103,7 +103,7 @@ export function DemoControlBar({
 
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={`${BTN_BASE} bg-white text-[#0057FF] border border-[#C6D3F2] hover:bg-slate-50`}
               onClick={() => onEvent({ type: 'FAST_FORWARD', deltaMs: 30 * DAY_MS })}
             >
               <FastForward size={15} aria-hidden="true" />
@@ -114,9 +114,9 @@ export function DemoControlBar({
               type="button"
               className={BTN_BASE}
               style={{
-                background: 'rgba(255, 45, 85, 0.12)',
-                color: '#C81E3A',
-                border: '1px solid rgba(255, 45, 85, 0.30)',
+                background: '#FFFFFF',
+                color: '#BC0510',
+                border: '1.5px solid #E30613',
               }}
               onClick={() => onEvent({ type: 'SIMULATE_DUPLICATE_REPORT' })}
             >
@@ -132,7 +132,7 @@ export function DemoControlBar({
               className={`${BTN_BASE} ${
                 state.isOffline
                   ? 'btn-swift-primary'
-                  : 'bg-white text-[#0F3D6E] ring-1 ring-slate-900/10 hover:bg-slate-50'
+                  : 'bg-white text-[#0057FF] border border-[#C6D3F2] hover:bg-slate-50'
               }`}
             >
               <WifiOff size={15} aria-hidden="true" />
@@ -141,7 +141,7 @@ export function DemoControlBar({
 
             <button
               type="button"
-              className={`${BTN_BASE} bg-white text-ink-primary ring-1 ring-slate-900/10 hover:bg-slate-50`}
+              className={`${BTN_BASE} bg-white text-ink-primary border border-[#C6D3F2] hover:bg-slate-50`}
               onClick={() => onEvent({ type: 'RESET_DEMO' })}
             >
               <RotateCcw size={15} aria-hidden="true" />

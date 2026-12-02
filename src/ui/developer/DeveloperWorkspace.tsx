@@ -246,30 +246,25 @@ export function DeveloperWorkspace({
 
   const riskBadgeStyle =
     currentScorecard.riskCategory === 'HIJAU'
-      ? { color: '#007A3D', bg: 'rgba(52, 199, 89, 0.14)', label: 'Mitra Hijau' }
+      ? { color: '#FFFFFF', bg: '#0057FF', border: '#0057FF', label: 'Mitra Hijau' }
       : currentScorecard.riskCategory === 'PANTAU'
-        ? { color: '#B25000', bg: 'rgba(255, 149, 0, 0.16)', label: 'Dalam Pantauan' }
-        : { color: '#D70015', bg: 'rgba(255, 59, 48, 0.14)', label: 'Risiko Tinggi' }
+        ? { color: '#0047D1', bg: '#FFFFFF', border: '#0057FF', label: 'Dalam Pantauan' }
+        : { color: '#FFFFFF', bg: '#E30613', border: '#E30613', label: 'Risiko Tinggi' }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Developer Switcher & Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-900/8 pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b-[1.5px] border-[#0A1E52] pb-5 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D6E]/10 px-3 py-1 font-mono text-[12px] font-bold text-[#0F3D6E]">
-              <HardHat size={14} aria-hidden="true" />
-              WORKSPACE DEVELOPER MITRA
-            </span>
-            <span className="rounded-full bg-slate-900/6 px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-secondary">
-              Data Simulasi Pilot
-            </span>
-          </div>
-          <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-tight text-ink-primary sm:text-[32px]">
+          <h1 className="text-[34px] leading-[1] font-bold text-ink-primary sm:text-[44px]">
             {currentDeveloper.name}
           </h1>
           <p className="mt-1 text-[14px] text-ink-secondary">
             {`${currentDeveloper.kanwil} • Kelola SLA perbaikan cacat konstruksi dan jaga kelayakan pencairan dana retensi KPR BTN.`}
+          </p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-[2px] border-[1.5px] border-[#E30613] bg-white px-2 py-0.5 text-[12px] font-bold text-[#BC0510]">
+            <HardHat size={13} aria-hidden="true" />
+            Workspace Developer Mitra, Data Simulasi Pilot
           </p>
         </div>
 
@@ -285,7 +280,7 @@ export function DeveloperWorkspace({
               setSelectedTicketId(null)
               setFormError(null)
             }}
-            className="mt-1 min-h-11 w-full rounded-xl border border-slate-900/15 bg-white px-3.5 py-2 text-[14px] font-bold text-ink-primary shadow-2xs sm:min-w-[310px]"
+            className="mt-1 min-h-11 w-full rounded-xl border border-slate-900/15 bg-white px-3.5 py-2 text-[14px] font-bold text-ink-primary  sm:min-w-[310px]"
           >
             {state.developers.map((dev) => {
               const sc = scorecards.find((s) => s.developerId === dev.id)
@@ -303,21 +298,20 @@ export function DeveloperWorkspace({
       <section aria-label="Ringkasan kinerja developer" className="mt-6 grid gap-4 lg:grid-cols-12">
         {/* Primary Focal Card: Retention Release Gate */}
         <div
-          className="card-swift relative overflow-hidden p-5 sm:p-6 lg:col-span-6"
+          className={`relative overflow-hidden rounded-[2px] bg-white p-5 sm:p-6 lg:col-span-6 ${currentScorecard.retentionReleaseEligible ? '' : 'hatch-red'}`}
           style={{
-            borderLeft: currentScorecard.retentionReleaseEligible
-              ? '5px solid #007A3D'
-              : '5px solid #D70015',
+            border: currentScorecard.retentionReleaseEligible ? '1.5px solid #0057FF' : '1.5px solid #E30613',
+            backgroundColor: currentScorecard.retentionReleaseEligible ? '#FFFFFF' : '#FFF1F1',
           }}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
+              <p className="font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">
                 Status Gerbang Verifikasi Dana Retensi BTN
               </p>
               <h2
-                className="mt-1 text-[20px] leading-snug font-extrabold sm:text-[22px]"
-                style={{ color: currentScorecard.retentionReleaseEligible ? '#007A3D' : '#D70015' }}
+                className="mt-1 text-[26px] leading-tight font-bold uppercase sm:text-[30px]"
+                style={{ color: currentScorecard.retentionReleaseEligible ? '#0047D1' : '#BC0510' }}
               >
                 {currentScorecard.retentionReleaseEligible
                   ? 'Siap Verifikasi Pencairan Retensi'
@@ -326,13 +320,8 @@ export function DeveloperWorkspace({
             </div>
 
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold"
-              style={{
-                color: currentScorecard.retentionReleaseEligible ? '#007A3D' : '#D70015',
-                background: currentScorecard.retentionReleaseEligible
-                  ? 'rgba(52, 199, 89, 0.14)'
-                  : 'rgba(255, 59, 48, 0.12)',
-              }}
+              className="inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1 text-[12px] font-bold text-white"
+              style={{ background: currentScorecard.retentionReleaseEligible ? '#0057FF' : '#E30613' }}
             >
               {currentScorecard.retentionReleaseEligible ? (
                 <CheckCircle2 size={15} aria-hidden="true" />
@@ -348,20 +337,20 @@ export function DeveloperWorkspace({
           </p>
 
           <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
-            <div className="rounded-xl bg-[#F8FAFC] p-2.5 ring-1 ring-slate-900/6">
-              <p className="font-mono text-[18px] font-extrabold text-ink-primary tabular-nums">
+            <div className="rounded-[2px] border border-[#C6D3F2] bg-white p-2.5">
+              <p className="font-display text-[28px] leading-none font-bold text-ink-primary tabular-nums">
                 {currentScorecard.openCriticalCount}
               </p>
               <p className="text-[11px] font-semibold text-ink-secondary">P1 Kritis Aktif</p>
             </div>
-            <div className="rounded-xl bg-[#F8FAFC] p-2.5 ring-1 ring-slate-900/6">
-              <p className="font-mono text-[18px] font-extrabold text-ink-primary tabular-nums">
+            <div className="rounded-[2px] border border-[#C6D3F2] bg-white p-2.5">
+              <p className="font-display text-[28px] leading-none font-bold text-ink-primary tabular-nums">
                 {currentScorecard.activeBreachedCount}
               </p>
               <p className="text-[11px] font-semibold text-ink-secondary">Aktif Lewat SLA</p>
             </div>
-            <div className="rounded-xl bg-[#F8FAFC] p-2.5 ring-1 ring-slate-900/6">
-              <p className="font-mono text-[18px] font-extrabold text-ink-primary tabular-nums">
+            <div className="rounded-[2px] border border-[#C6D3F2] bg-white p-2.5">
+              <p className="font-display text-[28px] leading-none font-bold text-ink-primary tabular-nums">
                 {currentScorecard.duplicateAlertCount}
               </p>
               <p className="text-[11px] font-semibold text-ink-secondary">Indikasi Duplikat</p>
@@ -372,10 +361,10 @@ export function DeveloperWorkspace({
         {/* Supporting Metric 1: SLA Compliance */}
         <div className="card-swift flex flex-col justify-between p-5 lg:col-span-3">
           <div>
-            <p className="text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
+            <p className="font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">
               Kepatuhan SLA Proyek
             </p>
-            <p className="mt-2 text-[34px] leading-none font-extrabold tracking-tight text-[#0F3D6E] tabular-nums">
+            <p className="font-display mt-2 text-[48px] leading-none font-bold text-[#0057FF] tabular-nums">
               {`${slaCompliancePct}%`}
             </p>
             <p className="mt-1.5 text-[13px] text-ink-secondary tabular-nums">
@@ -384,15 +373,15 @@ export function DeveloperWorkspace({
           </div>
 
           <div className="mt-4">
-            <svg viewBox="0 0 200 10" className="h-2.5 w-full overflow-hidden rounded-full" aria-hidden="true">
-              <rect width="200" height="10" rx="5" fill="#E2E8F0" />
-              <rect
-                width={Math.max(6, Math.round((slaCompliancePct / 100) * 200))}
-                height="10"
-                rx="5"
-                fill={slaCompliancePct >= 80 ? '#0E7C72' : slaCompliancePct >= 60 ? '#FF9500' : '#FF3B30'}
+            <div className="h-3 w-full border border-[#0A1E52] bg-white" aria-hidden="true">
+              <div
+                className="h-full"
+                style={{
+                  width: `${Math.max(2, slaCompliancePct)}%`,
+                  background: slaCompliancePct >= 80 ? '#0057FF' : '#E30613',
+                }}
               />
-            </svg>
+            </div>
           </div>
         </div>
 
@@ -400,17 +389,17 @@ export function DeveloperWorkspace({
         <div className="card-swift flex flex-col justify-between p-5 lg:col-span-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[12px] font-bold tracking-wide text-ink-secondary uppercase">
+              <p className="font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">
                 Skor Mutu Mitra BTN
               </p>
-              <p className="mt-2 text-[34px] leading-none font-extrabold tracking-tight text-ink-primary tabular-nums">
+              <p className="font-display mt-2 text-[48px] leading-none font-bold text-ink-primary tabular-nums">
                 {currentScorecard.score}
                 <span className="text-[16px] font-bold text-ink-secondary">/100</span>
               </p>
             </div>
             <span
-              className="rounded-full px-2.5 py-1 text-[11px] font-bold"
-              style={{ color: riskBadgeStyle.color, background: riskBadgeStyle.bg }}
+              className="rounded-[2px] border-[1.5px] px-2 py-0.5 text-[12px] font-bold"
+              style={{ color: riskBadgeStyle.color, background: riskBadgeStyle.bg, borderColor: riskBadgeStyle.border }}
             >
               {riskBadgeStyle.label}
             </span>
@@ -427,7 +416,7 @@ export function DeveloperWorkspace({
         <div
           role="tablist"
           aria-label="Filter status tiket developer"
-          className="flex flex-wrap gap-1.5 rounded-2xl bg-slate-900/[0.06] p-1.5"
+          className="flex flex-wrap border-[1.5px] border-[#0A1E52] bg-white"
         >
           {FILTER_TABS.map((tab) => {
             const active = filter === tab.id
@@ -452,16 +441,16 @@ export function DeveloperWorkspace({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.id)}
-                className={`pressable inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-bold transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 border-r border-[#C6D3F2] px-3.5 py-2 text-[13px] font-bold transition-colors last:border-r-0 ${
                   active
-                    ? 'bg-white text-[#0F3D6E] shadow-xs'
-                    : 'text-ink-secondary hover:text-ink-primary'
+                    ? 'bg-[#0057FF] text-white'
+                    : 'text-ink-secondary hover:bg-[#EEF3FF] hover:text-ink-primary'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${
-                    active ? 'bg-[#0F3D6E] text-white' : 'bg-slate-900/8 text-ink-secondary'
+                  className={`rounded-[2px] px-2 py-0.5 font-mono text-[11px] tabular-nums ${
+                    active ? 'bg-white text-[#0057FF]' : 'bg-slate-900/8 text-ink-secondary'
                   }`}
                 >
                   {count}
@@ -529,10 +518,10 @@ export function DeveloperWorkspace({
                       type="button"
                       onClick={() => selectTicket(ticket)}
                       aria-pressed={isSelected}
-                      className={`card-swift pressable flex w-full items-start gap-3.5 p-4 text-left transition-all ${
+                      className={`card-swift flex w-full items-start gap-3.5 p-4 text-left transition-colors ${
                         isSelected
-                          ? 'ring-2 ring-[#0F3D6E] bg-blue-50/30'
-                          : 'hover:border-slate-900/20'
+                          ? 'border-[#0057FF]! bg-[#EEF3FF]! outline-2 outline-[#0057FF]'
+                          : 'hover:border-[#0A1E52]'
                       }`}
                     >
                       <img
@@ -540,13 +529,16 @@ export function DeveloperWorkspace({
                         alt=""
                         width={64}
                         height={64}
-                        className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-slate-900/10"
+                        className="h-16 w-16 shrink-0 rounded-xl object-cover border border-[#C6D3F2]"
                       />
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[13px] font-extrabold text-[#0F3D6E]">
+                            <span className="font-display rounded-[2px] border border-[#0A1E52] bg-white px-1.5 text-[14px] leading-5 font-bold text-[#0A1E52]">
+                              {(unit?.address ?? '').split(',')[0].replace('Blok ', '') || '-'}
+                            </span>
+                            <span className="font-mono text-[13px] font-semibold text-[#0057FF]">
                               {ticket.id}
                             </span>
                             <span className="font-mono text-[12px] font-semibold text-ink-secondary">
@@ -568,13 +560,13 @@ export function DeveloperWorkspace({
                         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                           <SeverityBadge severity={ticket.severity} />
                           <SlaBadge status={sla} />
-                          <span className="rounded-full bg-slate-900/6 px-2.5 py-0.5 text-[12px] font-semibold text-ink-primary">
+                          <span className="rounded-[2px] bg-slate-900/6 px-2.5 py-0.5 text-[12px] font-semibold text-ink-primary">
                             {STATUS_LABEL[ticket.status]}
                           </span>
                           {duplicate && (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold"
-                              style={{ color: '#C81E3A', background: 'rgba(255, 45, 85, 0.12)' }}
+                              className="hatch-red inline-flex items-center gap-1 rounded-[2px] border border-[#E30613] px-2 py-0.5 text-[12px] font-bold"
+                              style={{ color: '#970611', backgroundColor: '#FFF1F1' }}
                             >
                               <FileWarning size={13} aria-hidden="true" />
                               Cek Kemiripan Foto
@@ -596,10 +588,10 @@ export function DeveloperWorkspace({
             <div className="card-swift p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-900/8 pb-4">
                 <div>
-                  <span className="font-mono text-[13px] font-extrabold text-[#0F3D6E]">
+                  <span className="font-mono text-[13px] font-extrabold text-[#0057FF]">
                     {`${selectedTicket.id} • ${selectedTicket.sipetrukId}`}
                   </span>
-                  <h2 className="mt-1 text-[20px] leading-snug font-extrabold text-ink-primary">
+                  <h2 className="mt-1 text-[26px] leading-tight font-bold text-ink-primary">
                     {selectedTicket.title}
                   </h2>
                 </div>
@@ -609,14 +601,14 @@ export function DeveloperWorkspace({
               {/* Duplicate Photo Alert Banner if Flagged */}
               {hasDuplicateFlag(selectedTicket) && (
                 <div
-                  className="mt-4 rounded-2xl p-3.5"
+                  className="hatch-red mt-4 rounded-[2px] p-3.5"
                   style={{
-                    background: 'rgba(255, 45, 85, 0.10)',
-                    border: '1px solid rgba(255, 45, 85, 0.30)',
+                    backgroundColor: '#FFF1F1',
+                    border: '1.5px solid #E30613',
                   }}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="text-[13px] leading-snug font-bold text-[#C81E3A]">
+                    <div className="text-[13px] leading-snug font-bold text-[#BC0510]">
                       {selectedTicket.beforePhoto.verification.status === 'DUPLICATE_SUSPECTED'
                         ? `Bukti laporan terindikasi kemiripan ${selectedTicket.beforePhoto.verification.similarityPct}% dengan tiket ${selectedTicket.beforePhoto.verification.matchedTicketId ?? 'lain'}.`
                         : `Foto perbaikan terindikasi kemiripan ${selectedTicket.afterPhoto?.verification.similarityPct ?? 0}% dengan tiket ${selectedTicket.afterPhoto?.verification.matchedTicketId ?? 'lain'}.`}
@@ -625,7 +617,7 @@ export function DeveloperWorkspace({
                   <button
                     type="button"
                     onClick={() => setCompareTicket(selectedTicket)}
-                    className="pressable mt-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-[13px] font-bold text-[#C81E3A] shadow-2xs ring-1 ring-rose-500/30"
+                    className="pressable mt-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-[13px] font-bold text-[#BC0510]  border-[1.5px] border-[#E30613]"
                   >
                     <Eye size={16} aria-hidden="true" />
                     <span>Bandingkan Kedua Foto</span>
@@ -635,7 +627,7 @@ export function DeveloperWorkspace({
 
               {/* Reopened Warning if Buyer Rejected */}
               {selectedTicket.status === 'REOPENED' && (
-                <div className="mt-4 rounded-2xl border border-amber-600/30 bg-amber-500/12 p-3.5 text-[13px] text-[#9A4400]">
+                <div className="mt-4 rounded-2xl border border-amber-600/30 bg-amber-500/12 p-3.5 text-[13px] text-[#970611]">
                   <p className="font-bold">
                     {`Diajukan ulang oleh pembeli (${selectedTicket.reopenCount}x). Batas SLA awal tetap berjalan.`}
                   </p>
@@ -660,7 +652,7 @@ export function DeveloperWorkspace({
                     rightAlt={`Foto sesudah perbaikan ${selectedTicket.title}`}
                   />
                 ) : (
-                  <div className="relative overflow-hidden rounded-2xl ring-1 ring-slate-900/10">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#C6D3F2]">
                     <img
                       src={resolvePhotoSrc(selectedTicket.beforePhoto.photoUrl)}
                       alt={`Foto laporan awal ${selectedTicket.title}`}
@@ -668,7 +660,7 @@ export function DeveloperWorkspace({
                       height={480}
                       className="aspect-[4/3] w-full object-cover"
                     />
-                    <span className="glass-ultra-thin absolute bottom-2.5 left-2.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold text-ink-primary tabular-nums">
+                    <span className="glass-ultra-thin absolute bottom-2.5 left-2.5 rounded-[2px] px-3 py-1 font-mono text-[11px] font-bold text-ink-primary tabular-nums">
                       {`Dipetakan: ${formatDateTime(selectedTicket.beforePhoto.capturedAt)}`}
                     </span>
                   </div>
@@ -703,7 +695,7 @@ export function DeveloperWorkspace({
               {formError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-xl border border-rose-600/30 bg-rose-500/10 px-3.5 py-2.5 text-[13px] font-semibold text-[#C81E3A]"
+                  className="mt-4 rounded-xl border border-rose-600/30 bg-rose-500/10 px-3.5 py-2.5 text-[13px] font-semibold text-[#BC0510]"
                 >
                   {formError}
                 </div>
@@ -713,7 +705,7 @@ export function DeveloperWorkspace({
               {(selectedTicket.status === 'OPEN' || selectedTicket.status === 'REOPENED') && (
                 <form onSubmit={handleStartRepair} className="mt-5 space-y-3 border-t border-slate-900/10 pt-4">
                   <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-ink-primary">
-                    <UserCheck size={18} className="text-[#0F3D6E]" aria-hidden="true" />
+                    <UserCheck size={18} className="text-[#0057FF]" aria-hidden="true" />
                     Tugaskan Teknisi Lapangan
                   </h3>
 
@@ -734,7 +726,7 @@ export function DeveloperWorkspace({
                           key={preset}
                           type="button"
                           onClick={() => setAssigneeInput(preset)}
-                          className="pressable min-h-9 rounded-lg bg-slate-900/6 px-2.5 py-1 text-[12px] font-semibold text-ink-primary hover:bg-slate-900/10"
+                          className="pressable min-h-11 rounded-lg bg-slate-900/6 px-2.5 py-1 text-[12px] font-semibold text-ink-primary hover:bg-slate-900/10"
                         >
                           {preset}
                         </button>
@@ -770,7 +762,7 @@ export function DeveloperWorkspace({
                 <form onSubmit={handleSubmitRepairProof} className="mt-5 space-y-3.5 border-t border-slate-900/10 pt-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-ink-primary">
-                      <Camera size={18} className="text-[#0B6E66]" aria-hidden="true" />
+                      <Camera size={18} className="text-[#0047D1]" aria-hidden="true" />
                       Unggah Bukti Selesai Perbaikan
                     </h3>
                     {selectedTicket.assigneeName && (
@@ -789,12 +781,12 @@ export function DeveloperWorkspace({
                         height={480}
                         className="aspect-[4/3] w-full rounded-xl object-cover"
                       />
-                      <p className="mt-2 font-mono text-[11px] font-bold text-[#0B6E66]">
+                      <p className="mt-2 font-mono text-[11px] font-bold text-[#0047D1]">
                         {`Sidik jari dHash 64-bit: ${afterPhotoDraft.hash64}`}
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-[#F8FAFC] p-4 text-center">
+                    <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-[#F5F7FD] p-4 text-center">
                       <p className="text-[13px] font-semibold text-ink-secondary">
                         {hashingPhoto
                           ? 'Memindai sidik jari visual 64-bit...'
@@ -832,7 +824,7 @@ export function DeveloperWorkspace({
                       type="button"
                       disabled={hashingPhoto}
                       onClick={handlePickDuplicateAfter}
-                      className="pressable min-h-11 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] font-bold text-[#C81E3A]"
+                      className="pressable min-h-11 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] font-bold text-[#BC0510]"
                     >
                       Uji Foto Daur Ulang
                     </button>
@@ -872,7 +864,7 @@ export function DeveloperWorkspace({
               {selectedTicket.status === 'AWAITING_BUYER_CONFIRMATION' && (
                 <div className="mt-5 space-y-3 border-t border-slate-900/10 pt-4">
                   <div className="rounded-2xl border border-teal-700/25 bg-teal-900/[0.06] p-3.5 text-[13px] leading-relaxed text-ink-primary">
-                    <p className="font-bold text-[#0B6E66]">Menunggu Verifikasi Penghuni Rumah</p>
+                    <p className="font-bold text-[#0047D1]">Menunggu Verifikasi Penghuni Rumah</p>
                     <p className="mt-1 text-ink-secondary">
                       Bukti perbaikan sudah diterima sistem. Penghuni unit{' '}
                       <span className="font-mono font-bold text-ink-primary">{selectedTicket.sipetrukId}</span>{' '}
@@ -892,7 +884,7 @@ export function DeveloperWorkspace({
               )}
 
               {selectedTicket.status === 'RESOLVED' && (
-                <div className="mt-5 rounded-2xl border border-emerald-700/25 bg-emerald-500/10 p-4 text-[13px] text-[#007A3D]">
+                <div className="mt-5 rounded-2xl border border-emerald-700/25 bg-emerald-500/10 p-4 text-[13px] text-[#0047D1]">
                   <p className="flex items-center gap-1.5 font-extrabold">
                     <CheckCircle2 size={17} aria-hidden="true" />
                     Tiket Ditutup & Disetujui Dua Arah

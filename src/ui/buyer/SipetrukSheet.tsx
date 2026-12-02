@@ -43,7 +43,7 @@ export function SipetrukSheet({ open, state, onClose, onEvent }: Props) {
       <div className="flex flex-col gap-4 pb-1">
         <div
           className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl"
-          style={{ background: 'linear-gradient(135deg, #0F3D6E, #0D7377)' }}
+          style={{ background: '#0057FF' }}
           role="img"
           aria-label="Bingkai pemindai QR"
         >
@@ -89,15 +89,15 @@ export function SipetrukSheet({ open, state, onClose, onEvent }: Props) {
             </button>
           </div>
           {error && (
-            <p id="sipetruk-error" role="alert" className="text-[13px] font-semibold" style={{ color: '#D70015' }}>
+            <p id="sipetruk-error" role="alert" className="text-[13px] font-semibold" style={{ color: '#BC0510' }}>
               {error}
             </p>
           )}
         </form>
 
         <div>
-          <h3 className="mb-1.5 text-[13px] font-bold tracking-wide text-ink-secondary uppercase">Unit di klaster ini</h3>
-          <ul className="overflow-hidden rounded-2xl bg-white" style={{ boxShadow: 'inset 0 0 0 1px rgba(15,23,42,0.08)' }}>
+          <h3 className="mb-1.5 font-display text-[15px] font-bold tracking-[0.04em] text-ink-secondary uppercase">Unit di klaster ini</h3>
+          <ul className="overflow-hidden rounded-2xl bg-white" style={{ boxShadow: 'inset 0 0 0 1px #C6D3F2' }}>
             {neighbors.map((u, i) => {
               const isActive = u.sipetrukId === state.activeSipetrukId
               return (
@@ -116,7 +116,7 @@ export function SipetrukSheet({ open, state, onClose, onEvent }: Props) {
                       <span className="block font-mono text-[14px] font-bold text-ink-primary">{u.sipetrukId}</span>
                       <span className="block text-[12px] text-ink-secondary">{`${u.address}, Tipe ${u.unitType}${isActive ? ' (unit aktif)' : ' (unit tetangga)'}`}</span>
                     </span>
-                    {isActive && <Check size={20} strokeWidth={3} style={{ color: '#0F766E' }} aria-label="Unit aktif" />}
+                    {isActive && <Check size={20} strokeWidth={3} style={{ color: '#0047D1' }} aria-label="Unit aktif" />}
                   </button>
                 </li>
               )
