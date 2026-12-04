@@ -132,9 +132,32 @@ export async function computePhotoFingerprint(
   }
 }
 
-/* ---------- sample photos (inline SVG, crisp and offline) ---------- */
+/* ---------- real sample photos (public/photos/) + SVG fallback ---------- */
 
 export type SampleScene = 'roof' | 'seep' | 'crack' | 'paint' | 'generic'
+
+const REAL_SAMPLE_PHOTOS: Readonly<Record<SampleScene, { before: string; after: string }>> = {
+  roof: { before: '/photos/roof-before.jpg', after: '/photos/roof-after.png' },
+  seep: { before: '/photos/seep-before.jpg', after: '/photos/seep-after.jpg' },
+  crack: { before: '/photos/crack-before.jpg', after: '/photos/crack-after.jpg' },
+  paint: { before: '/photos/seep-before.jpg', after: '/photos/seep-after.jpg' },
+  generic: { before: '/photos/crack-before.jpg', after: '/photos/crack-after.jpg' },
+}
+
+export function getRealSamplePhotoUrl(scene: SampleScene, repaired = false): string {
+  const pair = REAL_SAMPLE_PHOTOS[scene]
+  return repaired ? pair.after : pair.before
+}
+
+export function inferSceneFromTicket(category: string, title: string): SampleScene {
+  const text = `${category} ${title}`.toLowerCase()
+  if (text.includes('atap') || text.includes('plafon') || text.includes('genteng')) return 'roof'
+  if (text.includes('rembes') || text.includes('air') || text.includes('pipa') || text.includes('sanitasi') || text.includes('cat')) {
+    return 'seep'
+  }
+  if (text.includes('retak') || text.includes('struktur') || text.includes('dinding')) return 'crack'
+  return 'crack'
+}
 
 function rng(seed: string): () => number {
   let s = parseInt(fallbackHash64(seed).slice(0, 8), 16) || 1
@@ -205,23 +228,23 @@ export function createSamplePhotoDataUrl(scene: SampleScene, seed = 'sample', re
 
 function sceneForKey(key: string): SampleScene {
   if (key.includes('0142')) return 'roof'
-  if (key.includes('0138')) return 'seep'
-  if (key.includes('0119')) return 'crack'
+  if (key.includes('0138') || key.includes('0104') || key.includes('0093')) return 'seep'
+  if (key.includes('0119') || key.includes('0131')) return 'crack'
   if (key.includes('0089') || key.includes('duplicate')) return 'paint'
   return 'generic'
 }
 
 /**
- * Resolves a stored photo URL to something an <img> can render offline.
- * `seed://photos/<key>` URLs from the core seed map to deterministic SVG samples.
+ * Resolves a stored photo URL to a real site-inspection photograph in `public/photos/`.
+ * `seed://photos/<key>` URLs from the core seed map to realistic before/after photos.
  */
 export function resolvePhotoSrc(photoUrl: string): string {
   if (!photoUrl.startsWith('seed://photos/')) return photoUrl
   const key = photoUrl.slice('seed://photos/'.length).toLowerCase()
-  return createSamplePhotoDataUrl(sceneForKey(key), key.replace(/-(before|after)$/, ''), key.endsWith('-after'))
+  return getRealSamplePhotoUrl(sceneForKey(key), key.endsWith('-after'))
 }
 
-/** Camera fallback: a sample photo with a real dHash, for devices without a camera or file picker. */
+/** Camera fallback: returns a real sample photograph with a computed 64-bit dHash. */
 export async function createSampleCapture(scene: SampleScene, capturedAt: number): Promise<CapturedPhotoFingerprint> {
-  return computePhotoFingerprint(createSamplePhotoDataUrl(scene, String(capturedAt)), capturedAt)
+  return computePhotoFingerprint(getRealSamplePhotoUrl(scene, false), capturedAt)
 }

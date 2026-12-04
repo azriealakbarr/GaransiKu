@@ -7,8 +7,8 @@ import { getActiveUnit, getEffectiveNow, getWarrantyStatus } from '../../core/se
 import { classifyDefectDraft, verifyPhotoFingerprint } from '../../core/verification'
 import {
   computePhotoFingerprint,
-  createSamplePhotoDataUrl,
   createSampleCapture,
+  getRealSamplePhotoUrl,
   type CapturedPhotoFingerprint,
   type SampleScene,
 } from '../../effects/imageHash'
@@ -132,7 +132,7 @@ export function ReportFlow({ state, now, onEvent, onSubmitted }: Props) {
 
   const onDuplicatePreset = () => {
     void acceptPhoto(async (capturedAt) => {
-      const fp = await computePhotoFingerprint(createSamplePhotoDataUrl('paint', 'contoh-daur-ulang'), capturedAt)
+      const fp = await computePhotoFingerprint(getRealSamplePhotoUrl('paint', false), capturedAt)
       // Demo only: forces a hash 4 bits away from #GK-2026-0089 so the 94% warning can be shown.
       return { ...fp, hash64: SIMULATED_DUPLICATE_HASH }
     })

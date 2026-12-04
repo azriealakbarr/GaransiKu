@@ -26,7 +26,8 @@ import {
 import type { AppEvent, AppState, DefectTicket } from '../../core/types'
 import {
   computePhotoFingerprint,
-  createSamplePhotoDataUrl,
+  getRealSamplePhotoUrl,
+  inferSceneFromTicket,
   resolvePhotoSrc,
 } from '../../effects/imageHash'
 import { BeforeAfterSlider } from '../buyer/BeforeAfterSlider'
@@ -189,11 +190,8 @@ export function DeveloperWorkspace({
     setHashingPhoto(true)
     setFormError(null)
     try {
-      const sampleUrl = createSamplePhotoDataUrl(
-        'seep',
-        `repair-${selectedTicket.id}-${effectiveNow}`,
-        true,
-      )
+      const scene = inferSceneFromTicket(selectedTicket.category, selectedTicket.title)
+      const sampleUrl = getRealSamplePhotoUrl(scene, true)
       const fp = await computePhotoFingerprint(sampleUrl, effectiveNow)
       setAfterPhotoDraft({ hash64: fp.hash64, photoUrl: fp.photoUrl })
       if (!repairNoteInput.trim()) {
